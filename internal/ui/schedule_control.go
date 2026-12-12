@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer-timer/assets"
+	"github.com/berksemerci/pc-closer/assets"
 )
 
 const modeTrackRadius, modeTrackInset = 12, 3

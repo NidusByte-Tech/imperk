@@ -22,7 +22,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
 
-	"github.com/berksemerci/pc-closer-timer/internal/timer"
+	"github.com/berksemerci/pc-closer/internal/timer"
 )
 
 const (

@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/layout"
 
-	"github.com/berksemerci/pc-closer-timer/internal/timer"
+	"github.com/berksemerci/pc-closer/internal/timer"
 )
 
 type compactWidget struct {

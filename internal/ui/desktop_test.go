@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer-timer/internal/timer"
+	"github.com/berksemerci/pc-closer/internal/timer"
 )
 
 func TestActionTilesActivateByPointerAndKeyboard(t *testing.T) {

@@ -1,4 +1,4 @@
-module github.com/berksemerci/pc-closer-timer
+module github.com/berksemerci/pc-closer
 
 go 1.27.0
 

@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"sync/atomic"
 
-	"github.com/berksemerci/pc-closer-timer/internal/timer"
+	"github.com/berksemerci/pc-closer/internal/timer"
 )
 
 // dryRunEnvironmentVariable turns native power actions off when set to "1".

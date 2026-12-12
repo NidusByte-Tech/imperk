@@ -8,8 +8,8 @@
 
 A small, native desktop timer for Windows, Linux, and macOS, written in Go.
 
-[![Go desktop builds](https://github.com/berksemerci/pc-closer-timer/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/pc-closer-timer/actions/workflows/go-desktop.yml)
-[![Latest release](https://img.shields.io/github/v/release/berksemerci/pc-closer-timer?label=release&color=2563eb)](https://github.com/berksemerci/pc-closer-timer/releases/latest)
+[![Go desktop builds](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml)
+[![Latest release](https://img.shields.io/github/v/release/berksemerci/pc-closer?label=release&color=2563eb)](https://github.com/berksemerci/pc-closer/releases/latest)
 ![Version](https://img.shields.io/badge/version-1.1.9-0d9488)
 ![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)
 ![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-5c6bc0)
@@ -153,7 +153,7 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 
 ## Download
 
-Get the latest version from [**GitHub Releases**](https://github.com/berksemerci/pc-closer-timer/releases/latest). Each release includes `SHA256SUMS.txt` so you can verify your download.
+Get the latest version from [**GitHub Releases**](https://github.com/berksemerci/pc-closer/releases/latest). Each release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ Get the latest version from [**GitHub Releases**](https://github.com/berksemerci
 
 - **Linux** builds target Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed. `install.sh` installs for your user only: the program in `~/.local/bin`, plus the icon and menu entry.
 - **macOS** builds are ad-hoc signed and not notarized, so Gatekeeper may block the first launch. Right-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.
-- **Development builds** are attached to each successful [Go desktop builds](https://github.com/berksemerci/pc-closer-timer/actions/workflows/go-desktop.yml) run (GitHub sign-in required, kept for 30 days).
+- **Development builds** are attached to each successful [Go desktop builds](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml) run (GitHub sign-in required, kept for 30 days).
 
 ## Settings
 
@@ -237,8 +237,8 @@ PC_CLOSER_DRY_RUN=1 "PC Closer.app/Contents/MacOS/pc-closer"
 **Run and build**
 
 ```sh
-git clone https://github.com/berksemerci/pc-closer-timer.git
-cd pc-closer-timer
+git clone https://github.com/berksemerci/pc-closer.git
+cd pc-closer
 
 go run ./cmd/pc-closer                       # run from source
 go build -o dist-go/ ./cmd/pc-closer         # build a binary into dist-go/
@@ -326,11 +326,11 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 | **1.1.8** | Moves to the rewritten Logy (`go.codnect.io/logy`): log files now rotate at 1 MB and keep three backups. Requires Go 1.27 to build. No visible changes in the app. |
 | **1.1.7** | New design: light and dark themes with gradients and translucent cards, the Allo typeface, and a new app icon. Typed time entry, 12- and 24-hour clocks, Turkish, Settings (updates, force close, widget on start), animated cancel and finish states, logs in the user's folder, and clearer archive names. |
 | **1.0.0** | Full rewrite in Go with Fyne and Codnect: one native binary per platform. |
-| Tauri | The first version, built with Tauri, Rust, React, and TypeScript. Its source is no longer in the repository but stays in the git history; see the [original README](https://github.com/berksemerci/pc-closer-timer/blob/c64c83347f7fe832bcb5e3f5dc983c390a2d9cd8/README.md). |
+| Tauri | The first version, built with Tauri, Rust, React, and TypeScript. Its source is no longer in the repository but stays in the git history; see the [original README](https://github.com/berksemerci/pc-closer/blob/c64c83347f7fe832bcb5e3f5dc983c390a2d9cd8/README.md). |
 
 ## Support
 
-If PC Closer is useful to you, you can support it on [**Buy Me a Coffee**](https://buymeacoffee.com/berksemerci). Bug reports and ideas are welcome in [Issues](https://github.com/berksemerci/pc-closer-timer/issues).
+If PC Closer is useful to you, you can support it on [**Buy Me a Coffee**](https://buymeacoffee.com/berksemerci). Bug reports and ideas are welcome in [Issues](https://github.com/berksemerci/pc-closer/issues).
 
 ## License
 

@@ -17,11 +17,11 @@ import (
 
 const (
 	// LatestReleaseURL is the public GitHub API endpoint for the newest release.
-	LatestReleaseURL = "https://api.github.com/repos/berksemerci/pc-closer-timer/releases/latest"
+	LatestReleaseURL = "https://api.github.com/repos/berksemerci/pc-closer/releases/latest"
 	// ReleasesPage is where users download new versions.
-	ReleasesPage = "https://github.com/berksemerci/pc-closer-timer/releases/latest"
+	ReleasesPage = "https://github.com/berksemerci/pc-closer/releases/latest"
 
-	releaseLinkPrefix = "https://github.com/berksemerci/pc-closer-timer/releases/"
+	releaseLinkPrefix = "https://github.com/berksemerci/pc-closer/releases/"
 	maxResponseBytes  = 1 << 20
 )
 

@@ -6,12 +6,12 @@ import (
 	fyneapp "fyne.io/fyne/v2/app"
 	procyonruntime "go.codnect.io/procyon/runtime"
 
-	"github.com/berksemerci/pc-closer-timer/assets"
-	"github.com/berksemerci/pc-closer-timer/internal/logging"
-	"github.com/berksemerci/pc-closer-timer/internal/power"
-	"github.com/berksemerci/pc-closer-timer/internal/scheduler"
-	"github.com/berksemerci/pc-closer-timer/internal/timer"
-	"github.com/berksemerci/pc-closer-timer/internal/ui"
+	"github.com/berksemerci/pc-closer/assets"
+	"github.com/berksemerci/pc-closer/internal/logging"
+	"github.com/berksemerci/pc-closer/internal/power"
+	"github.com/berksemerci/pc-closer/internal/scheduler"
+	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/pc-closer/internal/ui"
 )
 
 // Runner is the Procyon-owned desktop lifecycle. Its Run method deliberately

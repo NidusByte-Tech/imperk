@@ -8,7 +8,7 @@ import (
 	"go.codnect.io/procyon/component"
 	procyonruntime "go.codnect.io/procyon/runtime"
 
-	"github.com/berksemerci/pc-closer-timer/internal/bootstrap"
+	"github.com/berksemerci/pc-closer/internal/bootstrap"
 )
 
 func init() {

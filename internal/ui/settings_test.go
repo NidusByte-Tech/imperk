@@ -9,9 +9,9 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
 
-	"github.com/berksemerci/pc-closer-timer/internal/power"
-	"github.com/berksemerci/pc-closer-timer/internal/timer"
-	"github.com/berksemerci/pc-closer-timer/internal/update"
+	"github.com/berksemerci/pc-closer/internal/power"
+	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/pc-closer/internal/update"
 )
 
 func newSettingsTestDesktop(t *testing.T) (fyne.App, *Desktop) {

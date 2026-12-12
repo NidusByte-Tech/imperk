@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"codnect.io/chrono"
-	"github.com/berksemerci/pc-closer-timer/internal/timer"
+	"github.com/berksemerci/pc-closer/internal/timer"
 )
 
 // Chrono adapts Codnect Chrono's one-shot scheduler to the timer engine.

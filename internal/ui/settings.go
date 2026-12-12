@@ -12,10 +12,10 @@ import (
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer-timer/internal/clockfmt"
-	"github.com/berksemerci/pc-closer-timer/internal/power"
-	"github.com/berksemerci/pc-closer-timer/internal/update"
-	"github.com/berksemerci/pc-closer-timer/packaging"
+	"github.com/berksemerci/pc-closer/internal/clockfmt"
+	"github.com/berksemerci/pc-closer/internal/power"
+	"github.com/berksemerci/pc-closer/internal/update"
+	"github.com/berksemerci/pc-closer/packaging"
 )
 
 const settingsWidth = 470
