@@ -121,7 +121,9 @@ func (d *Desktop) buildCompact() {
 	view.left = newWindowDragArea(window, container.New(layout.NewCustomPaddedHBoxLayout(8),
 		container.NewCenter(view.digitsBox), container.NewCenter(dotBox)))
 	view.statusRow = container.NewHBox(container.NewCenter(view.status))
-	row := container.NewBorder(nil, nil, view.left, container.NewCenter(buttons), view.statusRow)
+	// Everything except the buttons moves the widget, the status text and
+	// the empty space included.
+	row := container.NewBorder(nil, nil, view.left, container.NewCenter(buttons), newWindowDragArea(window, view.statusRow))
 	content := container.NewBorder(nil, view.progress, nil, nil, row)
 
 	view.doneWash = canvas.NewLinearGradient(withAlpha(doneGray, 0), withAlpha(doneDeep, 0), 315)

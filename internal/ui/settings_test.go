@@ -165,3 +165,21 @@ func TestSystemTimeFormatFollowsTheComputer(t *testing.T) {
 		t.Fatal("choosing 24 h did not override the system setting")
 	}
 }
+
+func TestSettingsAndAboutFitTheirContent(t *testing.T) {
+	for _, lang := range []string{languageEnglish, languageTurkish} {
+		app := test.NewApp()
+		app.Preferences().SetString(preferenceLanguage, lang)
+		d := New(app, nil)
+		d.showSettings()
+		d.showAbout()
+		for name, window := range map[string]fyne.Window{"Settings": d.settingsWindow, "About": d.aboutWindow} {
+			got, want := window.Canvas().Size().Height, window.Content().MinSize().Height
+			if got-want > 1 || want-got > 1 {
+				t.Errorf("%s (%s) is %.0f px tall for %.0f px of content", name, lang, got, want)
+			}
+		}
+		app.Quit()
+	}
+	language = languageEnglish
+}

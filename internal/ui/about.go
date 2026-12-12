@@ -55,9 +55,10 @@ func (d *Desktop) showAbout() {
 	close := newIconControl("x", T("Close About"), window.Close)
 	header := inset(container.NewBorder(nil, nil, nil, container.New(layout.NewCustomPaddedLayout(7, 7, 0, 0), close),
 		newWindowTitle(window, T("About"))), 0, 12)
-	setRoundedWindowContent(window, container.NewStack(background(),
-		container.NewBorder(header, nil, nil, nil, container.New(layout.NewCustomPaddedLayout(2, 14, 16, 16), content))))
-	window.Resize(fyne.NewSize(aboutWidth, aboutHeight))
+	root := container.NewStack(background(),
+		container.NewBorder(header, nil, nil, nil, container.New(layout.NewCustomPaddedLayout(2, 14, 16, 16), content)))
+	setRoundedWindowContent(window, root)
+	fitToContent(window, root, aboutWidth)
 	window.CenterOnScreen()
 	showRoundedWindow(window)
 }

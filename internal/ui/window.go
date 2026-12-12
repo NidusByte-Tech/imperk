@@ -53,10 +53,32 @@ func (d *Desktop) titleBar(window fyne.Window, title string, extras ...*schedule
 	return container.NewBorder(nil, nil, nil, positioned, heading), controls
 }
 
+// windowDragArea moves its borderless window when dragged. Windows hands the
+// move to the system; macOS and Linux follow the global cursor from where
+// the drag started, so the window does not jitter as it moves under it.
+// fitToContent sizes a window to its content's height at the given width.
+// Wrapping text only knows its height once it has a width, so the content
+// is laid out at that width first and then measured again.
+func fitToContent(window fyne.Window, content fyne.CanvasObject, width float32) {
+	height := content.MinSize().Height
+	for i := 0; i < 2; i++ {
+		content.Resize(fyne.NewSize(width, height))
+		height = content.MinSize().Height
+	}
+	window.Resize(fyne.NewSize(width, height))
+}
+
 type windowDragArea struct {
 	widget.BaseWidget
 	window  fyne.Window
 	content fyne.CanvasObject
+	drag    dragState
+}
+
+// dragState remembers where a drag started, in screen coordinates.
+type dragState struct {
+	active                             bool
+	cursorX, cursorY, windowX, windowY float64
 }
 
 func newWindowTitle(window fyne.Window, title string) *windowDragArea {
@@ -78,11 +100,15 @@ func newWindowDragArea(window fyne.Window, content fyne.CanvasObject) *windowDra
 
 func (h *windowDragArea) MouseDown(event *desktop.MouseEvent) {
 	if event.Button == desktop.MouseButtonPrimary {
-		beginWindowMove(h.window)
+		beginWindowMove(h.window, &h.drag)
 	}
 }
 
-func (h *windowDragArea) MouseUp(*desktop.MouseEvent) {}
+func (h *windowDragArea) MouseUp(*desktop.MouseEvent) { h.drag.active = false }
+
+func (h *windowDragArea) Dragged(*fyne.DragEvent) { dragWindow(h.window, &h.drag) }
+
+func (h *windowDragArea) DragEnd() { h.drag.active = false }
 
 func (h *windowDragArea) CreateRenderer() fyne.WidgetRenderer {
 	return widget.NewSimpleRenderer(inset(h.content, 0, 4))

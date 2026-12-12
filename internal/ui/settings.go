@@ -215,7 +215,7 @@ func (d *Desktop) setSettingsContent() {
 	content := container.NewStack(background(), container.NewBorder(header, nil, nil, nil,
 		container.New(layout.NewCustomPaddedLayout(2, 14, 14, 14), d.settingsBody())))
 	setRoundedWindowContent(window, content)
-	window.Resize(fyne.NewSize(settingsWidth, content.MinSize().Height))
+	fitToContent(window, content, settingsWidth)
 }
 
 func (d *Desktop) settingsBody() fyne.CanvasObject {

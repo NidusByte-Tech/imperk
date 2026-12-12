@@ -667,6 +667,14 @@ func (d *Desktop) toggleCompact() {
 	}
 	shown.SetCloseIntercept(d.quit)
 	showRoundedWindow(shown)
+	// The widget starts at the top centre each time, and the full view comes
+	// back to its default place in the centre; both can then be dragged.
+	// Showing restores the last position, so placing comes after it.
+	if d.compact {
+		placeWindowTopCenter(shown)
+	} else {
+		shown.CenterOnScreen()
+	}
 	shown.RequestFocus()
 	if previous != nil {
 		previous.Hide()
