@@ -10,7 +10,7 @@ A small, native desktop timer for Windows, Linux, and macOS, written in Go.
 
 [![Go desktop builds](https://github.com/berksemerci/pc-closer-timer/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/pc-closer-timer/actions/workflows/go-desktop.yml)
 [![Latest release](https://img.shields.io/github/v/release/berksemerci/pc-closer-timer?label=release&color=2563eb)](https://github.com/berksemerci/pc-closer-timer/releases/latest)
-![Version](https://img.shields.io/badge/version-1.1.8-0d9488)
+![Version](https://img.shields.io/badge/version-1.1.9-0d9488)
 ![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)
 ![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-5c6bc0)
 ![Built with Codnect](https://img.shields.io/badge/built%20with-Codnect-111827)
@@ -70,7 +70,7 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 
 **Widget and tray**
 
-- A 350 × 52 always-on-top widget with the countdown, a progress bar, and cancel, expand, minimize, and close buttons.
+- A 350 × 52 always-on-top widget with the countdown, a progress bar, and cancel, expand, minimize, and close buttons. It opens at the top centre of the screen and can be dragged anywhere; the full view returns to the centre.
 - In the final seconds a fill sweeps across the widget each second, yellow and then red.
 - Optionally switch to the widget as soon as a timer starts.
 - Minimize to the system tray and the timer keeps running.
@@ -157,10 +157,10 @@ Get the latest version from [**GitHub Releases**](https://github.com/berksemerci
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `PC-Closer-v1.1.8-windows-x64.zip` | Open `PC Closer.exe` |
-| Linux x64 | `PC-Closer-v1.1.8-linux-x64.tar.gz` | Run `./install.sh` to add PC Closer to your applications menu, or run `./pc-closer` |
-| macOS Apple Silicon (M1 and later) | `PC-Closer-v1.1.8-macos-apple-silicon.tar.gz` | Open `PC Closer.app` |
-| macOS Intel | `PC-Closer-v1.1.8-macos-intel.tar.gz` | Open `PC Closer.app` |
+| Windows x64 | `PC-Closer-v1.1.9-windows-x64.zip` | Open `PC Closer.exe` |
+| Linux x64 | `PC-Closer-v1.1.9-linux-x64.tar.gz` | Run `./install.sh` to add PC Closer to your applications menu, or run `./pc-closer` |
+| macOS Apple Silicon (M1 and later) | `PC-Closer-v1.1.9-macos-apple-silicon.tar.gz` | Open `PC Closer.app` |
+| macOS Intel | `PC-Closer-v1.1.9-macos-intel.tar.gz` | Open `PC Closer.app` |
 
 - **Linux** builds target Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed. `install.sh` installs for your user only: the program in `~/.local/bin`, plus the icon and menu entry.
 - **macOS** builds are ad-hoc signed and not notarized, so Gatekeeper may block the first launch. Right-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.
@@ -322,6 +322,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
+| **1.1.9** | The widget opens at the top centre of the screen and can be dragged from anywhere but its buttons; the full view returns to the centre. Windows can now be moved on macOS and Linux too. Settings and About no longer leave empty space at the bottom. |
 | **1.1.8** | Moves to the rewritten Logy (`go.codnect.io/logy`): log files now rotate at 1 MB and keep three backups. Requires Go 1.27 to build. No visible changes in the app. |
 | **1.1.7** | New design: light and dark themes with gradients and translucent cards, the Allo typeface, and a new app icon. Typed time entry, 12- and 24-hour clocks, Turkish, Settings (updates, force close, widget on start), animated cancel and finish states, logs in the user's folder, and clearer archive names. |
 | **1.0.0** | Full rewrite in Go with Fyne and Codnect: one native binary per platform. |
