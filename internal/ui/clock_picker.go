@@ -30,6 +30,7 @@ type digitField struct {
 	fresh            bool    // value selected; the next digit replaces it
 	buffer           string  // digits typed since focus
 	scroll           float32 // wheel movement not yet turned into a step
+	roll             digitRoll
 }
 
 func newDigitField(name string, value, minimum, maximum int, changed func(int)) *digitField {
@@ -111,9 +112,14 @@ func (f *digitField) TypedKey(event *fyne.KeyEvent) {
 	}
 }
 
+// step moves the value by delta and rolls the digits to it. The wheel, the
+// arrow keys, and the − and + buttons step; typing does not.
 func (f *digitField) step(delta int) {
+	previous := f.display()
 	f.buffer, f.fresh = "", true
-	f.setValue(f.value + delta)
+	if f.setValue(f.value+delta) && f.display() != previous {
+		f.startRoll(previous, delta)
+	}
 }
 
 // setValue clamps and stores a value, reporting whether it changed.
@@ -165,8 +171,9 @@ func (f *digitField) CreateRenderer() fyne.WidgetRenderer {
 	text := textLine("", sizeNumeric, current.ink, true)
 	text.TextStyle = fyne.TextStyle{Monospace: true}
 	caret := canvas.NewRectangle(current.accent)
-	r := &digitFieldRenderer{f: f, box: box, ring: ring, selection: selection, text: text, caret: caret}
-	r.objects = []fyne.CanvasObject{ring, box, selection, text, caret}
+	outgoing := newOutgoingDigits()
+	r := &digitFieldRenderer{f: f, box: box, ring: ring, selection: selection, text: text, outgoing: outgoing, caret: caret}
+	r.objects = []fyne.CanvasObject{ring, box, selection, outgoing, text, caret}
 	r.Refresh()
 	return r
 }
@@ -174,7 +181,7 @@ func (f *digitField) CreateRenderer() fyne.WidgetRenderer {
 type digitFieldRenderer struct {
 	f                           *digitField
 	box, ring, selection, caret *canvas.Rectangle
-	text                        *canvas.Text
+	text, outgoing              *canvas.Text
 	objects                     []fyne.CanvasObject
 }
 
@@ -193,11 +200,12 @@ func (r *digitFieldRenderer) Layout(size fyne.Size) {
 	r.ring.Move(fyne.NewPos(-3, -3))
 	textSize := r.text.MinSize()
 	r.text.Resize(textSize)
-	r.text.Move(fyne.NewPos((size.Width-textSize.Width)/2, (size.Height-textSize.Height)/2))
+	base := fyne.NewPos((size.Width-textSize.Width)/2, (size.Height-textSize.Height)/2)
+	r.placeRoll(base)
 	r.selection.Resize(textSize.AddWidthHeight(4, -4))
-	r.selection.Move(r.text.Position().AddXY(-2, 2))
+	r.selection.Move(base.AddXY(-2, 2))
 	r.caret.Resize(fyne.NewSize(1.5, 18))
-	r.caret.Move(fyne.NewPos(r.text.Position().X+textSize.Width+1, (size.Height-18)/2))
+	r.caret.Move(fyne.NewPos(base.X+textSize.Width+1, (size.Height-18)/2))
 }
 
 func (r *digitFieldRenderer) Refresh() {
@@ -218,7 +226,9 @@ func (r *digitFieldRenderer) Refresh() {
 	}
 	r.selection.Hidden = !(f.focused && f.fresh)
 	r.caret.Hidden = !(f.focused && !f.fresh)
+	r.colorRoll()
 	r.Layout(f.Size())
+	r.outgoing.Refresh()
 	r.text.Refresh()
 	r.box.Refresh()
 	r.ring.Refresh()
@@ -250,8 +260,8 @@ func newNumberStepper(label string, value, limit int, changed func()) *numberSte
 		}
 	})
 	s.readout = s.field
-	down := newRoundControl("minus", Tf("Decrease %s", name), func() { s.setValue(s.value - 1) })
-	up := newRoundControl("plus", Tf("Increase %s", name), func() { s.setValue(s.value + 1) })
+	down := newRoundControl("minus", Tf("Decrease %s", name), func() { s.field.step(-1) })
+	up := newRoundControl("plus", Tf("Increase %s", name), func() { s.field.step(1) })
 	caption := textLine(heading, 9.5, current.muted, true)
 	s.content = container.New(layout.NewCustomPaddedVBoxLayout(4),
 		container.NewCenter(caption),

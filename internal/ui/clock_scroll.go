@@ -1,10 +1,15 @@
 package ui
 
-import "fyne.io/fyne/v2"
+import (
+	"runtime"
+
+	"fyne.io/fyne/v2"
+)
 
 // scrollStep is how far the wheel moves for one value: one notch of a mouse
-// wheel. Trackpads send smaller amounts, which add up.
-const scrollStep = 10
+// wheel, which Fyne reports as 10 on macOS and 25 elsewhere. Trackpads send
+// smaller amounts, which add up.
+var scrollStep = map[bool]float32{true: 10, false: 25}[runtime.GOOS == "darwin"]
 
 // Scrolled steps the value with the mouse wheel: up raises it, down lowers it.
 func (f *digitField) Scrolled(event *fyne.ScrollEvent) {

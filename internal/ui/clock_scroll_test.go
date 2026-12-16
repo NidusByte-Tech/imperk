@@ -22,8 +22,8 @@ func TestMouseWheelStepsTheDuration(t *testing.T) {
 	if d.minutes.value != 28 {
 		t.Fatalf("three notches down: minutes = %d, want 28", d.minutes.value)
 	}
-	for range 3 { // a trackpad sends small amounts that add up
-		wheel(d.minutes.field, 4)
+	for range 3 { // a trackpad sends small amounts that add up: 0.4 of a notch
+		wheel(d.minutes.field, scrollStep*0.4)
 	}
 	if d.minutes.value != 29 {
 		t.Fatalf("trackpad: minutes = %d, want 29", d.minutes.value)
