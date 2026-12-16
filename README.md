@@ -287,6 +287,7 @@ internal/ui            Fyne views, widget, time fields, Settings, About, themes,
 packaging              Version number, icons, and per-platform packaging files
 assets                 In-app logo, line icons, and the embedded Allo and Geist Mono fonts
 tools/mkicon           Draws the app icon in every format
+third_party            Patched copy of a dependency, used through go.mod (see third_party/README.md)
 scripts                Release packaging and the Windows icon resource
 ```
 
@@ -322,7 +323,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
-| **1.2.0** | Updates install from Settings: the package is downloaded, checked against its SHA-256 sum, and the app restarts into it. Update checks are on by default, run daily while the app is open, and no longer hit GitHub's API limit. The mouse wheel steps the time fields, the digits roll to each new value, and the delay's hours stop at 23. |
+| **1.2.0** | Updates install from Settings: the package is downloaded, checked against its SHA-256 sum, and the app restarts into it. Update checks are on by default, run daily while the app is open, and no longer hit GitHub's API limit. The mouse wheel steps the time fields, the digits roll to each new value, and the delay's hours stop at 23. PC Closer no longer leaves an empty `logy.log` in the folder it starts from. |
 | **1.1.9** | The widget opens at the top centre of the screen and can be dragged from anywhere but its buttons; the full view returns to the centre. Windows can now be moved on macOS and Linux too. Settings and About no longer leave empty space at the bottom. |
 | **1.1.8** | Moves to the rewritten Logy (`go.codnect.io/logy`): log files now rotate at 1 MB and keep three backups. Requires Go 1.27 to build. No visible changes in the app. |
 | **1.1.7** | New design: light and dark themes with gradients and translucent cards, the Allo typeface, and a new app icon. Typed time entry, 12- and 24-hour clocks, Turkish, Settings (updates, force close, widget on start), animated cancel and finish states, logs in the user's folder, and clearer archive names. |

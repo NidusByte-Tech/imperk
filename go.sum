@@ -1,7 +1,5 @@
 codnect.io/chrono v1.1.3 h1:24PYU38bQ14hGUBOclYOkTrrSGPaQLEXFoC9etgm6mU=
 codnect.io/chrono v1.1.3/go.mod h1:zmwApcg24IP3E9fgdiupopV1L/QOOtXsqtvivDDaKfk=
-codnect.io/logy v1.0.2 h1:KT1RG+4YENvYeok3beCY7vHrosXwlDOkHXQ477XgnI4=
-codnect.io/logy v1.0.2/go.mod h1:WPB9LK1/S2sblgj/qqlJ+OKSxU4aDhl1zE3+/8GMWe4=
 codnect.io/tag v1.0.0 h1:AekqorAUntZGVpqUnQt27sXMSFHUA9G+qKB6lYuv0ak=
 codnect.io/tag v1.0.0/go.mod h1:ZQUcFXYFoyi8X1nWIJhledt74HDzeRrkYIOI6x6xHFs=
 fyne.io/fyne/v2 v2.8.3 h1:yJpibPZFC+bEMHdoSuNhTUX6bkIwHZ5bq72Llu8ClRQ=

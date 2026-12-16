@@ -4,6 +4,7 @@ go 1.27.0
 
 require (
 	codnect.io/chrono v1.1.3
+	codnect.io/logy v1.0.2
 	fyne.io/fyne/v2 v2.8.3
 	go.codnect.io/logy v0.0.0-20261208231555-826343c775f6
 	go.codnect.io/procyon v0.0.3
@@ -12,7 +13,6 @@ require (
 )
 
 require (
-	codnect.io/logy v1.0.2 // indirect
 	codnect.io/tag v1.0.0 // indirect
 	fyne.io/systray v1.12.3-0.20260810170012-af4e8e793ec4 // indirect
 	github.com/BurntSushi/toml v1.6.0 // indirect
@@ -48,3 +48,5 @@ require (
 	golang.org/x/text v0.38.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace codnect.io/logy v1.0.2 => ./third_party/codnect.io/logy

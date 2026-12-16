@@ -141,10 +141,7 @@ func TestUpdateCheckReportsEachOutcome(t *testing.T) {
 		d.updates = updateState{}
 		d.services.Updates = test.checker
 		d.checkForUpdates(false)
-		deadline := time.Now().Add(2 * time.Second)
-		for d.updates.status == updateChecking && time.Now().Before(deadline) {
-			time.Sleep(10 * time.Millisecond)
-		}
+		waitForUpdate(t, d, updateChecking)
 		if d.updates.status != test.want {
 			t.Fatalf("status = %v, want %v", d.updates.status, test.want)
 		}
@@ -199,11 +196,27 @@ func (i fakeInstaller) Install(_ context.Context, version string) (func() error,
 	return func() error { *i.restarted = true; return nil }, nil
 }
 
-func waitForUpdate(d *Desktop, busy updateStatus) {
-	deadline := time.Now().Add(2 * time.Second)
-	for d.updates.status == busy && time.Now().Before(deadline) {
+// waitOnMain waits until done holds, checking it on the Fyne main thread,
+// where the update callbacks change the state and redraw Settings together.
+func waitOnMain(t *testing.T, done func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		var ok bool
+		fyne.DoAndWait(func() { ok = done() })
+		if ok {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("timed out waiting for the update to finish")
+		}
 		time.Sleep(10 * time.Millisecond)
 	}
+}
+
+func waitForUpdate(t *testing.T, d *Desktop, busy updateStatus) {
+	t.Helper()
+	waitOnMain(t, func() bool { return d.updates.status != busy })
 }
 
 func TestInstallButtonInstallsAndRestarts(t *testing.T) {
@@ -215,7 +228,7 @@ func TestInstallButtonInstallsAndRestarts(t *testing.T) {
 	d.services.Installer = fakeInstaller{installed: &installed, restarted: &restarted}
 	d.showSettings()
 	d.checkForUpdates(false)
-	waitForUpdate(d, updateChecking)
+	waitForUpdate(t, d, updateChecking)
 	var install *pillButton
 	walkContents(d.settingsWindow.Content(), func(object fyne.CanvasObject) {
 		if button, ok := object.(*pillButton); ok && button.Text == "Install" {
@@ -226,7 +239,7 @@ func TestInstallButtonInstallsAndRestarts(t *testing.T) {
 		t.Fatalf("no usable Install button for an available update (status %v)", d.updates.status)
 	}
 	test.Tap(install)
-	waitForUpdate(d, updateInstalling)
+	waitOnMain(t, func() bool { return d.closing })
 	if installed != "1.2.0" || !restarted || !d.closing {
 		t.Fatalf("installed %q, restarted %v, closing %v", installed, restarted, d.closing)
 	}
@@ -239,9 +252,9 @@ func TestFailedInstallOffersTheDownloadPage(t *testing.T) {
 	d.services.Installer = fakeInstaller{err: errors.New("read-only folder")}
 	d.showSettings()
 	d.checkForUpdates(false)
-	waitForUpdate(d, updateChecking)
+	waitForUpdate(t, d, updateChecking)
 	d.installUpdate()
-	waitForUpdate(d, updateInstalling)
+	waitForUpdate(t, d, updateInstalling)
 	if d.updates.status != updateInstallFailed || d.closing {
 		t.Fatalf("status = %v, closing = %v", d.updates.status, d.closing)
 	}
@@ -262,14 +275,14 @@ func TestQuietCheckNotifiesOncePerVersion(t *testing.T) {
 	d.services.Updates = fakeChecker{release: update.Release{Version: "1.2.0"}}
 	for range 2 {
 		d.checkForUpdates(true)
-		waitForUpdate(d, updateChecking)
+		waitForUpdate(t, d, updateChecking)
 	}
 	if d.updates.notified != "1.2.0" || d.updates.status != updateAvailable {
 		t.Fatalf("updates = %+v", d.updates)
 	}
 	d.services.Updates = fakeChecker{err: errors.New("offline")}
 	d.checkForUpdates(true)
-	waitForUpdate(d, updateChecking)
+	waitForUpdate(t, d, updateChecking)
 	if d.updates.status != updateAvailable {
 		t.Fatalf("a failed automatic check replaced a found update: %v", d.updates.status)
 	}
