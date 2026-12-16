@@ -43,7 +43,10 @@ const (
 	preferenceTimeFormat    = "timeFormat"
 	preferenceWidgetOnStart = "widgetOnStart"
 	preferenceCheckUpdates  = "checkUpdates"
-	preferenceForceClose    = "forceClose"
+	// preferenceUpdatesOn records that automatic checks were turned on once
+	// for everyone, when they became the default.
+	preferenceUpdatesOn  = "updatesOnByDefault"
+	preferenceForceClose = "forceClose"
 )
 
 func loadSettings(preferences fyne.Preferences) Settings {
@@ -52,8 +55,13 @@ func loadSettings(preferences fyne.Preferences) Settings {
 		Language:      preferences.StringWithFallback(preferenceLanguage, languageEnglish),
 		TimeFormat:    preferences.StringWithFallback(preferenceTimeFormat, timeFormatSystem),
 		WidgetOnStart: preferences.BoolWithFallback(preferenceWidgetOnStart, false),
-		CheckUpdates:  preferences.BoolWithFallback(preferenceCheckUpdates, false),
+		CheckUpdates:  preferences.BoolWithFallback(preferenceCheckUpdates, true),
 		ForceClose:    preferences.BoolWithFallback(preferenceForceClose, false),
+	}
+	if !preferences.Bool(preferenceUpdatesOn) {
+		settings.CheckUpdates = true
+		preferences.SetBool(preferenceCheckUpdates, true)
+		preferences.SetBool(preferenceUpdatesOn, true)
 	}
 	if settings.Theme != themeDark {
 		settings.Theme = themeLight
@@ -81,10 +89,17 @@ type UpdateChecker interface {
 	Latest(context.Context) (update.Release, error)
 }
 
+// UpdateInstaller downloads a release and puts it in place of the running
+// app. The returned function starts the new version.
+type UpdateInstaller interface {
+	Install(ctx context.Context, version string) (restart func() error, err error)
+}
+
 // Services are the parts of the app the Settings window talks to.
 type Services struct {
 	Version     string
 	Updates     UpdateChecker
+	Installer   UpdateInstaller
 	ForceClose  func(bool)
 	System12For func() bool // reads the system clock format
 }
@@ -94,7 +109,7 @@ type Services struct {
 var systemUses12Hour = clockfmt.System12Hour
 
 func defaultServices() Services {
-	return Services{Version: packaging.Version(), Updates: update.NewChecker(), System12For: systemUses12Hour}
+	return Services{Version: packaging.Version(), Updates: update.NewChecker(), Installer: update.NewInstaller(), System12For: systemUses12Hour}
 }
 
 // SetForceCloseHandler connects the force-close setting to the power service
@@ -114,11 +129,16 @@ const (
 	updateLatest
 	updateAvailable
 	updateFailed
+	updateInstalling
+	updateInstallFailed
 )
 
 type updateState struct {
 	status  updateStatus
 	release update.Release
+	// notified is the version the user was last told about, so an
+	// automatic check does not repeat the same notification.
+	notified string
 }
 
 // applyAppearance activates the saved language, palette, and clock format.
@@ -253,18 +273,13 @@ func (d *Desktop) settingsBody() fyne.CanvasObject {
 		settingRow(T("When a timer starts"), T("Show the countdown here"), countdownView),
 	)
 
-	check := newGhostButton(T("Check now"), "refresh", func() { d.checkForUpdates(false) })
-	check.danger = false
-	if d.updates.status == updateChecking || d.services.Updates == nil {
-		check.Disable()
-	}
-	automatic := newToggle(T("Check for updates when the app starts"), d.settings.CheckUpdates, func(enabled bool) {
+	automatic := newToggle(T("Check for updates automatically"), d.settings.CheckUpdates, func(enabled bool) {
 		d.changeSettings(func(s *Settings) { s.CheckUpdates = enabled })
 	})
 	updates := settingsCard(
-		container.NewBorder(nil, nil, nil, container.NewCenter(check), container.New(layout.NewCustomPaddedVBoxLayout(2),
+		container.NewBorder(nil, nil, nil, container.NewCenter(d.updateButton()), container.New(layout.NewCustomPaddedVBoxLayout(2),
 			textLine(Tf("Version %s", d.services.Version), sizeBody, current.ink, true), d.updateMessage())),
-		settingRow(T("Check at startup"), T("Looks for a new version when the app opens."), automatic),
+		settingRow(T("Check automatically"), T("Looks for a new version when the app opens and once a day."), automatic),
 	)
 
 	forceNote := T("On shutdown or restart, apps that are still running are closed without waiting. Unsaved work in them will be lost.")
@@ -313,50 +328,147 @@ func (d *Desktop) updateMessage() fyne.CanvasObject {
 	case updateFailed:
 		return note(T("Could not check for updates."), current.warnText)
 	case updateAvailable:
-		link := update.ReleasesPage
-		if d.updates.release.URL != "" {
-			link = d.updates.release.URL
+		text := Tf("Version %s is available.", d.updates.release.Version)
+		if d.services.Installer != nil && d.timerActive() {
+			text = Tf("Version %s is ready. Cancel the timer to install it.", d.updates.release.Version)
 		}
-		target, _ := url.Parse(link)
+		return note(text, current.accent)
+	case updateInstalling:
+		return note(Tf("Downloading version %s…", d.updates.release.Version), current.muted)
+	case updateInstallFailed:
 		return container.New(layout.NewCustomPaddedHBoxLayout(4),
-			container.NewCenter(textLine(Tf("Version %s is available.", d.updates.release.Version), 12, current.accent, true)),
-			widget.NewHyperlink(T("Download"), target),
+			container.NewCenter(note(T("Could not install the update."), current.warnText)),
+			widget.NewHyperlink(T("Download"), d.releaseLink()),
 		)
 	default:
 		return note(T("Check GitHub for a newer version."), current.muted)
 	}
 }
 
-// checkForUpdates asks GitHub for the newest release. A quiet check runs at
-// startup and only notifies the user when an update exists.
+// updateButton checks for updates, or installs one that was found.
+func (d *Desktop) updateButton() fyne.CanvasObject {
+	switch status := d.updates.status; {
+	case d.services.Installer != nil && (status == updateAvailable || status == updateInstallFailed):
+		install := newPrimaryButton(T("Install"), "download", d.installUpdate)
+		if d.timerActive() {
+			install.Disable()
+		}
+		return install
+	case d.services.Installer == nil && status == updateAvailable:
+		return widget.NewHyperlink(T("Download"), d.releaseLink())
+	case status == updateInstalling:
+		installing := newPrimaryButton(T("Installing…"), "download", nil)
+		installing.Disable()
+		return installing
+	}
+	check := newGhostButton(T("Check now"), "refresh", func() { d.checkForUpdates(false) })
+	check.danger = false
+	if d.updates.status == updateChecking || d.services.Updates == nil {
+		check.Disable()
+	}
+	return check
+}
+
+func (d *Desktop) releaseLink() *url.URL {
+	link := update.ReleasesPage
+	if d.updates.release.URL != "" {
+		link = d.updates.release.URL
+	}
+	target, _ := url.Parse(link)
+	return target
+}
+
+func (d *Desktop) timerActive() bool {
+	return d.engine != nil && d.engine.Snapshot().Active()
+}
+
+// checkForUpdates asks GitHub for the newest release. A quiet check runs
+// automatically and only notifies the user, once per version, when an update
+// exists.
 func (d *Desktop) checkForUpdates(quiet bool) {
 	checker := d.services.Updates
-	if checker == nil || d.updates.status == updateChecking {
+	if checker == nil || d.updates.status == updateChecking || d.updates.status == updateInstalling {
 		return
 	}
+	previous := d.updates
 	d.updates.status = updateChecking
 	d.refreshSettings()
 	current := d.services.Version
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		release, err := checker.Latest(ctx)
 		fyne.Do(func() {
+			notified := previous.notified
 			switch {
+			case err != nil && quiet:
+				d.updates = previous // an automatic check fails silently
 			case err != nil:
-				d.updates = updateState{status: updateFailed}
+				d.updates = updateState{status: updateFailed, notified: notified}
 			case update.Newer(release.Version, current):
-				d.updates = updateState{status: updateAvailable, release: release}
-				if quiet {
-					d.app.SendNotification(fyne.NewNotification(T("Update available"),
-						Tf("PC Closer %s is available. Open Settings to download it.", release.Version)))
+				if quiet && notified != release.Version {
+					notified = release.Version
+					message := Tf("PC Closer %s is available. Open Settings to install it.", release.Version)
+					if d.services.Installer == nil {
+						message = Tf("PC Closer %s is available. Open Settings to download it.", release.Version)
+					}
+					d.app.SendNotification(fyne.NewNotification(T("Update available"), message))
 				}
+				d.updates = updateState{status: updateAvailable, release: release, notified: notified}
 			default:
-				d.updates = updateState{status: updateLatest}
+				d.updates = updateState{status: updateLatest, notified: notified}
 			}
 			d.refreshSettings()
 		})
 	}()
+}
+
+// installUpdate downloads the release that was found, puts it in place of
+// this copy, and restarts into it. A running timer would be lost, so the
+// button is off while one runs.
+func (d *Desktop) installUpdate() {
+	installer := d.services.Installer
+	if installer == nil || d.timerActive() || d.updates.status == updateInstalling {
+		return
+	}
+	release := d.updates.release
+	d.updates.status = updateInstalling
+	d.refreshSettings()
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
+		defer cancel()
+		restart, err := installer.Install(ctx, release.Version)
+		if err == nil {
+			err = restart()
+		}
+		fyne.Do(func() {
+			if err != nil {
+				d.updates.status = updateInstallFailed
+				d.refreshSettings()
+				return
+			}
+			d.quit()
+		})
+	}()
+}
+
+// automaticUpdates checks once a day while the app runs, as long as
+// automatic checks are on.
+func (d *Desktop) automaticUpdates(ctx context.Context) {
+	ticker := time.NewTicker(24 * time.Hour)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			fyne.Do(func() {
+				if d.settings.CheckUpdates {
+					d.checkForUpdates(true)
+				}
+			})
+		}
+	}
 }
 
 func (d *Desktop) refreshSettings() {

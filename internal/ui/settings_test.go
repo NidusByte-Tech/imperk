@@ -8,6 +8,7 @@ import (
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
+	"fyne.io/fyne/v2/widget"
 
 	"github.com/berksemerci/pc-closer/internal/power"
 	"github.com/berksemerci/pc-closer/internal/timer"
@@ -182,4 +183,112 @@ func TestSettingsAndAboutFitTheirContent(t *testing.T) {
 		app.Quit()
 	}
 	language = languageEnglish
+}
+
+type fakeInstaller struct {
+	installed *string
+	restarted *bool
+	err       error
+}
+
+func (i fakeInstaller) Install(_ context.Context, version string) (func() error, error) {
+	if i.err != nil {
+		return nil, i.err
+	}
+	*i.installed = version
+	return func() error { *i.restarted = true; return nil }, nil
+}
+
+func waitForUpdate(d *Desktop, busy updateStatus) {
+	deadline := time.Now().Add(2 * time.Second)
+	for d.updates.status == busy && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestInstallButtonInstallsAndRestarts(t *testing.T) {
+	_, d := newSettingsTestDesktop(t)
+	var installed string
+	var restarted bool
+	d.services.Version = "1.0.0"
+	d.services.Updates = fakeChecker{release: update.Release{Version: "1.2.0", URL: update.ReleasesPage}}
+	d.services.Installer = fakeInstaller{installed: &installed, restarted: &restarted}
+	d.showSettings()
+	d.checkForUpdates(false)
+	waitForUpdate(d, updateChecking)
+	var install *pillButton
+	walkContents(d.settingsWindow.Content(), func(object fyne.CanvasObject) {
+		if button, ok := object.(*pillButton); ok && button.Text == "Install" {
+			install = button
+		}
+	})
+	if install == nil || install.Disabled() {
+		t.Fatalf("no usable Install button for an available update (status %v)", d.updates.status)
+	}
+	test.Tap(install)
+	waitForUpdate(d, updateInstalling)
+	if installed != "1.2.0" || !restarted || !d.closing {
+		t.Fatalf("installed %q, restarted %v, closing %v", installed, restarted, d.closing)
+	}
+}
+
+func TestFailedInstallOffersTheDownloadPage(t *testing.T) {
+	_, d := newSettingsTestDesktop(t)
+	d.services.Version = "1.0.0"
+	d.services.Updates = fakeChecker{release: update.Release{Version: "1.2.0", URL: update.ReleasesPage}}
+	d.services.Installer = fakeInstaller{err: errors.New("read-only folder")}
+	d.showSettings()
+	d.checkForUpdates(false)
+	waitForUpdate(d, updateChecking)
+	d.installUpdate()
+	waitForUpdate(d, updateInstalling)
+	if d.updates.status != updateInstallFailed || d.closing {
+		t.Fatalf("status = %v, closing = %v", d.updates.status, d.closing)
+	}
+	var link *widget.Hyperlink
+	walkContents(d.settingsWindow.Content(), func(object fyne.CanvasObject) {
+		if item, ok := object.(*widget.Hyperlink); ok {
+			link = item
+		}
+	})
+	if link == nil || link.URL.String() != update.ReleasesPage {
+		t.Fatal("a failed install must link to the download page")
+	}
+}
+
+func TestQuietCheckNotifiesOncePerVersion(t *testing.T) {
+	_, d := newSettingsTestDesktop(t)
+	d.services.Version = "1.0.0"
+	d.services.Updates = fakeChecker{release: update.Release{Version: "1.2.0"}}
+	for range 2 {
+		d.checkForUpdates(true)
+		waitForUpdate(d, updateChecking)
+	}
+	if d.updates.notified != "1.2.0" || d.updates.status != updateAvailable {
+		t.Fatalf("updates = %+v", d.updates)
+	}
+	d.services.Updates = fakeChecker{err: errors.New("offline")}
+	d.checkForUpdates(true)
+	waitForUpdate(d, updateChecking)
+	if d.updates.status != updateAvailable {
+		t.Fatalf("a failed automatic check replaced a found update: %v", d.updates.status)
+	}
+}
+
+func TestUpdateChecksAreOnByDefault(t *testing.T) {
+	app := test.NewApp()
+	defer app.Quit()
+	if !loadSettings(app.Preferences()).CheckUpdates {
+		t.Fatal("automatic checks are off for a new user")
+	}
+	// Earlier versions saved "off" as their default; it is turned on once.
+	app.Preferences().SetBool(preferenceCheckUpdates, false)
+	app.Preferences().RemoveValue(preferenceUpdatesOn)
+	if !loadSettings(app.Preferences()).CheckUpdates {
+		t.Fatal("automatic checks were not turned on for an earlier user")
+	}
+	app.Preferences().SetBool(preferenceCheckUpdates, false)
+	if loadSettings(app.Preferences()).CheckUpdates {
+		t.Fatal("turning automatic checks off later is not kept")
+	}
 }

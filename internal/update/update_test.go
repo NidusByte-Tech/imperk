@@ -54,3 +54,40 @@ func TestLatestRejectsErrors(t *testing.T) {
 		t.Fatal("expected an error for a failed response")
 	}
 }
+
+func TestLatestReadsTheReleasesPageRedirect(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page":
+			http.Redirect(w, r, releaseTagPrefix+"v1.4.2", http.StatusFound)
+		default:
+			t.Errorf("the API was asked although the page named a release")
+		}
+	}))
+	defer server.Close()
+	checker := &Checker{Client: server.Client(), Endpoint: server.URL + "/api", Page: server.URL + "/page"}
+	release, err := checker.Latest(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if release.Version != "1.4.2" || release.URL != releaseTagPrefix+"v1.4.2" {
+		t.Fatalf("release = %+v", release)
+	}
+}
+
+func TestLatestFallsBackToTheAPI(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page":
+			http.Redirect(w, r, "https://example.com/elsewhere", http.StatusFound)
+		case "/api":
+			w.Write([]byte(`{"tag_name":"v1.5.0","html_url":"` + releaseTagPrefix + `v1.5.0"}`))
+		}
+	}))
+	defer server.Close()
+	checker := &Checker{Client: server.Client(), Endpoint: server.URL + "/api", Page: server.URL + "/page"}
+	release, err := checker.Latest(context.Background())
+	if err != nil || release.Version != "1.5.0" {
+		t.Fatalf("release = %+v, err = %v", release, err)
+	}
+}

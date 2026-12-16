@@ -125,6 +125,11 @@ func (d *Desktop) Run() {
 	ctx, cancel := context.WithCancel(context.Background())
 	d.cancelUpdates = cancel
 	go d.updateLoop(ctx)
+	go d.automaticUpdates(ctx)
+	if cleaner, ok := d.services.Installer.(interface{ CleanUp() }); ok {
+		// The copy an update replaced may still be closing; wait for it.
+		time.AfterFunc(5*time.Second, cleaner.CleanUp)
+	}
 	if d.settings.CheckUpdates {
 		d.checkForUpdates(true)
 	}
@@ -170,7 +175,7 @@ func (d *Desktop) buildIdleView() fyne.CanvasObject {
 		actions,
 	)
 
-	d.hours = newNumberStepper("Hours", d.duration[0], 99, d.refreshEstimate)
+	d.hours = newNumberStepper("Hours", d.duration[0], 23, d.refreshEstimate)
 	d.minutes = newNumberStepper("Minutes", d.duration[1], 59, d.refreshEstimate)
 	d.seconds = newNumberStepper("Seconds", d.duration[2], 59, d.refreshEstimate)
 	d.durationBox = container.NewGridWithColumns(3, d.hours.content, d.minutes.content, d.seconds.content)

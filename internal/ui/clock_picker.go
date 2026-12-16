@@ -27,8 +27,9 @@ type digitField struct {
 	onFocus                 func(bool)
 
 	focused, hovered bool
-	fresh            bool   // value selected; the next digit replaces it
-	buffer           string // digits typed since focus
+	fresh            bool    // value selected; the next digit replaces it
+	buffer           string  // digits typed since focus
+	scroll           float32 // wheel movement not yet turned into a step
 }
 
 func newDigitField(name string, value, minimum, maximum int, changed func(int)) *digitField {
