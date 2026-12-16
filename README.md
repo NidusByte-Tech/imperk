@@ -10,7 +10,7 @@ A small, native desktop timer for Windows, Linux, and macOS, written in Go.
 
 [![Go desktop builds](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml)
 [![Latest release](https://img.shields.io/github/v/release/berksemerci/pc-closer?label=release&color=2563eb)](https://github.com/berksemerci/pc-closer/releases/latest)
-![Version](https://img.shields.io/badge/version-1.1.9-0d9488)
+![Version](https://img.shields.io/badge/version-1.2.0-0d9488)
 ![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)
 ![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-5c6bc0)
 ![Built with Codnect](https://img.shields.io/badge/built%20with-Codnect-111827)
@@ -58,7 +58,7 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 
 - Shut down, restart, or sleep.
 - Run the action after a delay, or at a local clock time that rolls over to tomorrow if it has passed.
-- Type the hours, minutes, and seconds, or step them with − and +. Up and Down arrows work too.
+- Type the hours, minutes, and seconds, or step them with − and +, the mouse wheel, or the Up and Down arrows; the digits roll to each new value.
 - See when the action will run before you start (“Runs around Tue, Dec 1 · 22:00”).
 
 **Countdown**
@@ -86,7 +86,7 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 
 - Only fixed, allowlisted system commands run. Closing the app cancels any pending action.
 - A dry-run mode lets you try everything without touching your computer.
-- No network access unless you check for updates, and no HTTP listener.
+- The only network access is the update check, which you can turn off. No HTTP listener.
 - Native builds for Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel, each with the app icon.
 
 ## Screenshots
@@ -157,10 +157,10 @@ Get the latest version from [**GitHub Releases**](https://github.com/berksemerci
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `PC-Closer-v1.1.9-windows-x64.zip` | Open `PC Closer.exe` |
-| Linux x64 | `PC-Closer-v1.1.9-linux-x64.tar.gz` | Run `./install.sh` to add PC Closer to your applications menu, or run `./pc-closer` |
-| macOS Apple Silicon (M1 and later) | `PC-Closer-v1.1.9-macos-apple-silicon.tar.gz` | Open `PC Closer.app` |
-| macOS Intel | `PC-Closer-v1.1.9-macos-intel.tar.gz` | Open `PC Closer.app` |
+| Windows x64 | `PC-Closer-v1.2.0-windows-x64.zip` | Open `PC Closer.exe` |
+| Linux x64 | `PC-Closer-v1.2.0-linux-x64.tar.gz` | Run `./install.sh` to add PC Closer to your applications menu, or run `./pc-closer` |
+| macOS Apple Silicon (M1 and later) | `PC-Closer-v1.2.0-macos-apple-silicon.tar.gz` | Open `PC Closer.app` |
+| macOS Intel | `PC-Closer-v1.2.0-macos-intel.tar.gz` | Open `PC Closer.app` |
 
 - **Linux** builds target Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed. `install.sh` installs for your user only: the program in `~/.local/bin`, plus the icon and menu entry.
 - **macOS** builds are ad-hoc signed and not notarized, so Gatekeeper may block the first launch. Right-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.
@@ -176,10 +176,10 @@ Open **Settings** from the title bar. Changes apply at once, keep a running time
 | Language | English or Türkçe | English |
 | Time format | System, 24 h, or 12 h (AM/PM) | System |
 | When a timer starts | Stay on the big screen or switch to the widget | Big screen |
-| Updates | **Check now**, and *Check at startup* | Off |
+| Updates | **Check now** or **Install**, and *Check automatically* | On |
 | Force close open apps | On or off | Off |
 
-**Updates.** PC Closer only goes online when you click **Check now** or turn on the startup check. It reads the latest release from the GitHub API and, if a newer version exists, links to its release page. Nothing is downloaded or installed automatically.
+**Updates.** PC Closer looks for a new version when it opens and once a day while it runs; turn off *Check automatically* to stop this, and use **Check now** at any time. It reads the latest version from GitHub Releases and tells you once when a newer one is out. Nothing is downloaded until you click **Install**: PC Closer then downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, replaces itself (the whole `PC Closer.app` on macOS), and restarts. Installing waits while a timer runs. If PC Closer cannot write to its folder, for example under Program Files, Settings links to the download page instead.
 
 **Force close open apps.** Apps can normally delay a shutdown or restart, for example to ask you to save a document. With this on, PC Closer closes them without waiting, and unsaved work in them is lost. Sleep is not affected.
 
@@ -280,7 +280,7 @@ internal/bootstrap     Procyon runner that owns the Fyne event loop and app life
 internal/timer         Timer state machine: single source of truth, final warning, at-most-once execution
 internal/scheduler     Chrono adapter with exact-deadline precision and cancellation
 internal/power         Allowlisted native power commands and force close, behind build constraints
-internal/update        GitHub Releases update check
+internal/update        GitHub Releases update check and verified in-app install
 internal/clockfmt      Reads whether the system uses a 12- or 24-hour clock
 internal/logging       Logy-backed logger that writes rotating log files to the user's log folder
 internal/ui            Fyne views, widget, time fields, Settings, About, themes, effects, translations
@@ -322,6 +322,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
+| **1.2.0** | Updates install from Settings: the package is downloaded, checked against its SHA-256 sum, and the app restarts into it. Update checks are on by default, run daily while the app is open, and no longer hit GitHub's API limit. The mouse wheel steps the time fields, the digits roll to each new value, and the delay's hours stop at 23. |
 | **1.1.9** | The widget opens at the top centre of the screen and can be dragged from anywhere but its buttons; the full view returns to the centre. Windows can now be moved on macOS and Linux too. Settings and About no longer leave empty space at the bottom. |
 | **1.1.8** | Moves to the rewritten Logy (`go.codnect.io/logy`): log files now rotate at 1 MB and keep three backups. Requires Go 1.27 to build. No visible changes in the app. |
 | **1.1.7** | New design: light and dark themes with gradients and translucent cards, the Allo typeface, and a new app icon. Typed time entry, 12- and 24-hour clocks, Turkish, Settings (updates, force close, widget on start), animated cancel and finish states, logs in the user's folder, and clearer archive names. |
