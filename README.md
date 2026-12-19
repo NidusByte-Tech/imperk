@@ -13,7 +13,7 @@ Schedule a shutdown, restart, or sleep, then forget about it. A small, native de
 
 [![Go desktop builds](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml)
 [![Latest release](https://img.shields.io/github/v/release/berksemerci/imperk?label=release&color=0d0d0d)](https://github.com/berksemerci/imperk/releases/latest)
-![Version](https://img.shields.io/badge/version-2.0.0-262626)
+![Version](https://img.shields.io/badge/version-2.0.1-262626)
 ![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)
 ![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-262626)
 ![Built with Codnect](https://img.shields.io/badge/built%20with-Codnect-111827)
@@ -161,10 +161,10 @@ Get the latest version from [**GitHub Releases**](https://github.com/berksemerci
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `Imperk-v2.0.0-windows-x64.zip` | Open `Imperk.exe` |
-| Linux x64 | `Imperk-v2.0.0-linux-x64.tar.gz` | Run `./install.sh` to add Imperk to your applications menu, or run `./imperk` |
-| macOS Apple Silicon (M1 and later) | `Imperk-v2.0.0-macos-apple-silicon.tar.gz` | Open `Imperk.app` |
-| macOS Intel | `Imperk-v2.0.0-macos-intel.tar.gz` | Open `Imperk.app` |
+| Windows x64 | `Imperk-v2.0.1-windows-x64.zip` | Open `Imperk.exe` |
+| Linux x64 | `Imperk-v2.0.1-linux-x64.tar.gz` | Run `./install.sh` to add Imperk to your applications menu, or run `./imperk` |
+| macOS Apple Silicon (M1 and later) | `Imperk-v2.0.1-macos-apple-silicon.tar.gz` | Open `Imperk.app` |
+| macOS Intel | `Imperk-v2.0.1-macos-intel.tar.gz` | Open `Imperk.app` |
 
 Releases up to 1.2.0 were published as PC Closer, with `PC-Closer-v…` archives. From 2.0.0 on, each release also carries `PC-Closer-v…` archives with the same build, so PC Closer 1.2.0 can update itself to Imperk from Settings. To download Imperk yourself, pick an `Imperk-v…` archive.
 
@@ -185,7 +185,7 @@ Open **Settings** from the title bar. Changes apply at once, keep a running time
 | Updates | **Check now** or **Install**, and *Check automatically* | On |
 | Force close open apps | On or off | Off |
 
-**Updates.** Imperk looks for a new version when it opens and once a day while it runs; turn off *Check automatically* to stop this, and use **Check now** at any time. It reads the latest version from GitHub Releases and tells you once when a newer one is out. Nothing is downloaded until you click **Install**: Imperk then downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, replaces itself (the whole `Imperk.app` on macOS), and restarts. Installing waits while a timer runs. A copy updated from PC Closer keeps its file name, such as `PC Closer.exe`; only the program inside changes. If Imperk cannot write to its folder, for example under Program Files, Settings links to the download page instead.
+**Updates.** Imperk looks for a new version when it opens and once a day while it runs; turn off *Check automatically* to stop this, and use **Check now** at any time. It reads the latest version from GitHub Releases and tells you once when a newer one is out. Nothing is downloaded until you click **Install**: Imperk then downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, replaces itself (the whole `Imperk.app` on macOS), and restarts. Installing waits while a timer runs. A copy updated from PC Closer renames itself on its first launch: `PC Closer.exe` becomes `Imperk.exe`, `PC Closer.app` becomes `Imperk.app`, and `pc-closer` becomes `imperk`, along with the Linux menu entry. Shortcuts you made to the old file need to be made again. If Imperk cannot write to its folder, for example under Program Files, Settings links to the download page instead.
 
 **Force close open apps.** Apps can normally delay a shutdown or restart, for example to ask you to save a document. With this on, Imperk closes them without waiting, and unsaved work in them is lost. Sleep is not affected.
 
@@ -328,6 +328,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
+| **2.0.1** | A copy updated from PC Closer renames itself to Imperk on first launch, so Windows shows the Imperk name and icon instead of `PC Closer.exe` with the old icon. On macOS the bundle becomes `Imperk.app`; on Linux the program becomes `imperk` and the menu entry moves with it. |
 | **2.0.0** | PC Closer is now **Imperk**, a NidusByte brand. New monochrome design from the brand guidelines: Obsidian, Onyx, Silver, and white with no gradients or shadows, the Imperk emblem and wordmark, Space Grotesk and Manrope, fixed-width countdown digits, and a tray icon that follows the taskbar theme. The repository is now `berksemerci/imperk`. Settings carry over from PC Closer, and PC Closer 1.2.0 can update itself to Imperk. |
 | **1.2.0** | Updates install from Settings: the package is downloaded, checked against its SHA-256 sum, and the app restarts into it. Update checks are on by default, run daily while the app is open, and no longer hit GitHub's API limit. The mouse wheel steps the time fields, the digits roll to each new value, and the delay's hours stop at 23. PC Closer no longer leaves an empty `logy.log` in the folder it starts from. |
 | **1.1.9** | The widget opens at the top centre of the screen and can be dragged from anywhere but its buttons; the full view returns to the centre. Windows can now be moved on macOS and Linux too. Settings and About no longer leave empty space at the bottom. |
