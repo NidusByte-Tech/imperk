@@ -161,12 +161,12 @@ Get the latest version from [**GitHub Releases**](https://github.com/berksemerci
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `IMPERK-v<version>-windows-x64.zip` | Open `IMPERK.exe` |
-| Linux x64 | `IMPERK-v<version>-linux-x64.tar.gz` | Run `./install.sh` to add IMPERK to your applications menu, or run `./imperk` |
-| macOS Apple Silicon (M1 and later) | `IMPERK-v<version>-macos-apple-silicon.tar.gz` | Open `IMPERK.app` |
-| macOS Intel | `IMPERK-v<version>-macos-intel.tar.gz` | Open `IMPERK.app` |
+| Windows x64 | `IMPERK-v2.0.0-windows-x64.zip` | Open `IMPERK.exe` |
+| Linux x64 | `IMPERK-v2.0.0-linux-x64.tar.gz` | Run `./install.sh` to add IMPERK to your applications menu, or run `./imperk` |
+| macOS Apple Silicon (M1 and later) | `IMPERK-v2.0.0-macos-apple-silicon.tar.gz` | Open `IMPERK.app` |
+| macOS Intel | `IMPERK-v2.0.0-macos-intel.tar.gz` | Open `IMPERK.app` |
 
-Releases up to 1.2.0 were published as PC Closer, with `PC-Closer-v…` archives. Newer releases also carry `PC-Closer-v…` archives with the same build, so PC Closer 1.2.0 can update itself to IMPERK; download the `IMPERK-v…` archive yourself.
+Releases up to 1.2.0 were published as PC Closer, with `PC-Closer-v…` archives. From 2.0.0 on, each release also carries `PC-Closer-v…` archives with the same build, so PC Closer 1.2.0 can update itself to IMPERK from Settings. To download IMPERK yourself, pick an `IMPERK-v…` archive.
 
 - **Linux** builds target Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed. `install.sh` installs for your user only: the program in `~/.local/bin`, plus the icon and menu entry. It also removes the menu entry of an earlier PC Closer install.
 - **macOS** builds are ad-hoc signed and not notarized, so Gatekeeper may block the first launch. Right-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.
