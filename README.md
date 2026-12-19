@@ -13,7 +13,7 @@ Schedule a shutdown, restart, or sleep, then forget about it. A small, native de
 
 [![Go desktop builds](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml)
 [![Latest release](https://img.shields.io/github/v/release/berksemerci/imperk?label=release&color=0d0d0d)](https://github.com/berksemerci/imperk/releases/latest)
-![Version](https://img.shields.io/badge/version-1.2.0-262626)
+![Version](https://img.shields.io/badge/version-2.0.0-262626)
 ![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)
 ![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-262626)
 ![Built with Codnect](https://img.shields.io/badge/built%20with-Codnect-111827)
@@ -328,7 +328,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
-| **Unreleased** | PC Closer is now **IMPERK**, a NidusByte brand. New monochrome design from the brand guidelines: Obsidian, Onyx, Silver, and white with no gradients or shadows, the IMPERK emblem and wordmark, Space Grotesk and Manrope, fixed-width countdown digits, and a tray icon that follows the taskbar theme. The repository is now `berksemerci/imperk`. Settings carry over from PC Closer, and PC Closer 1.2.0 can update itself to IMPERK. |
+| **2.0.0** | PC Closer is now **IMPERK**, a NidusByte brand. New monochrome design from the brand guidelines: Obsidian, Onyx, Silver, and white with no gradients or shadows, the IMPERK emblem and wordmark, Space Grotesk and Manrope, fixed-width countdown digits, and a tray icon that follows the taskbar theme. The repository is now `berksemerci/imperk`. Settings carry over from PC Closer, and PC Closer 1.2.0 can update itself to IMPERK. |
 | **1.2.0** | Updates install from Settings: the package is downloaded, checked against its SHA-256 sum, and the app restarts into it. Update checks are on by default, run daily while the app is open, and no longer hit GitHub's API limit. The mouse wheel steps the time fields, the digits roll to each new value, and the delay's hours stop at 23. PC Closer no longer leaves an empty `logy.log` in the folder it starts from. |
 | **1.1.9** | The widget opens at the top centre of the screen and can be dragged from anywhere but its buttons; the full view returns to the centre. Windows can now be moved on macOS and Linux too. Settings and About no longer leave empty space at the bottom. |
 | **1.1.8** | Moves to the rewritten Logy (`go.codnect.io/logy`): log files now rotate at 1 MB and keep three backups. Requires Go 1.27 to build. No visible changes in the app. |
