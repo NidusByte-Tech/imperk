@@ -48,8 +48,8 @@ func (d *Desktop) titleBar(window fyne.Window, title string, extras ...*schedule
 	}
 	row := container.New(layout.NewCustomPaddedHBoxLayout(2), objects...)
 	positioned := container.New(layout.NewCustomPaddedLayout(7, 7, 0, 0), row)
-	heading, text := newWindowTitleText(window, title)
-	d.titleText = text
+	heading, text, mark := newWindowTitleText(window, title)
+	d.titleText, d.titleMark = text, mark
 	return container.NewBorder(nil, nil, nil, positioned, heading), controls
 }
 
@@ -82,14 +82,17 @@ type dragState struct {
 }
 
 func newWindowTitle(window fyne.Window, title string) *windowDragArea {
-	area, _ := newWindowTitleText(window, title)
+	area, _, _ := newWindowTitleText(window, title)
 	return area
 }
 
-func newWindowTitleText(window fyne.Window, title string) (*windowDragArea, *canvas.Text) {
+// newWindowTitleText is the title bar heading: the IMPERK mark and a title.
+// It returns both so the caller can recolor them over an overlay.
+func newWindowTitleText(window fyne.Window, title string) (*windowDragArea, *canvas.Text, *canvas.Image) {
 	text := textLine(title, sizeCardTitle, current.ink, true)
-	return newWindowDragArea(window, container.New(layout.NewCustomPaddedHBoxLayout(8), container.NewCenter(brandLogo(22)),
-		container.NewCenter(text))), text
+	mark := brandMark(20, current.ink)
+	return newWindowDragArea(window, container.New(layout.NewCustomPaddedHBoxLayout(8), container.NewCenter(mark),
+		container.NewCenter(text))), text, mark
 }
 
 func newWindowDragArea(window fyne.Window, content fyne.CanvasObject) *windowDragArea {

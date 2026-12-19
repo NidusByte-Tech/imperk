@@ -1,18 +1,21 @@
 <div align="center">
 
-<img src="packaging/icons/pc-closer.png" alt="PC Closer icon" width="104" height="104">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/readme-banner-dark.png">
+  <img src="docs/brand/readme-banner-light.png" alt="IMPERK by NidusByte" width="860">
+</picture>
 
-# PC Closer
+# IMPERK
 
-**Schedule a shutdown, restart, or sleep — then forget about it.**
+**Power. Time. Control.**
 
-A small, native desktop timer for Windows, Linux, and macOS, written in Go.
+Schedule a shutdown, restart, or sleep, then forget about it. A small, native desktop timer for Windows, Linux, and macOS, written in Go. IMPERK is a NidusByte brand.
 
-[![Go desktop builds](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml)
-[![Latest release](https://img.shields.io/github/v/release/berksemerci/pc-closer?label=release&color=2563eb)](https://github.com/berksemerci/pc-closer/releases/latest)
-![Version](https://img.shields.io/badge/version-1.2.0-0d9488)
+[![Go desktop builds](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml)
+[![Latest release](https://img.shields.io/github/v/release/berksemerci/imperk?label=release&color=0d0d0d)](https://github.com/berksemerci/imperk/releases/latest)
+![Version](https://img.shields.io/badge/version-1.2.0-262626)
 ![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)
-![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-5c6bc0)
+![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-262626)
 ![Built with Codnect](https://img.shields.io/badge/built%20with-Codnect-111827)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555)
 
@@ -20,7 +23,7 @@ A small, native desktop timer for Windows, Linux, and macOS, written in Go.
 
 <br>
 
-<img src="docs/screenshots/hero.png" alt="PC Closer in the light theme with the dark countdown and the compact widget" width="860">
+<img src="docs/screenshots/hero.png" alt="IMPERK in the light theme with the dark countdown and the compact widget" width="860">
 
 </div>
 
@@ -28,27 +31,27 @@ A small, native desktop timer for Windows, Linux, and macOS, written in Go.
 
 ## About
 
-PC Closer turns your computer off, restarts it, or puts it to sleep when you choose. Pick an action, set a delay or a clock time, and watch the countdown in a clean window or a slim always-on-top widget. Minimize it to the system tray and it keeps working in the background.
+IMPERK turns your computer off, restarts it, or puts it to sleep when you choose. Pick an action, set a delay or a clock time, and watch the countdown in a clean window or a slim always-on-top widget. Minimize it to the system tray and it keeps working in the background.
 
 > [!NOTE]
-> **PC Closer is my first application developed with Go.** It began as a Tauri app (Rust, React, and TypeScript) and was rewritten in Go, with [Fyne](https://fyne.io/) for the interface and the [Codnect](https://github.com/codnect) ecosystem for the application runtime, scheduling, and logging.
+> **IMPERK, first released as PC Closer, is my first application developed with Go.** It began as a Tauri app (Rust, React, and TypeScript) and was rewritten in Go, with [Fyne](https://fyne.io/) for the interface and the [Codnect](https://github.com/codnect) ecosystem for the application runtime, scheduling, and logging.
 
 ## See it in action
 
 <table>
   <tr>
-    <td width="60%"><img src="docs/screenshots/anim-start-cancel.gif" alt="Scheduling a restart, then cancelling it: red spreads from the button and the window returns to scheduling"></td>
-    <td width="40%"><img src="docs/screenshots/anim-widget-finish.gif" alt="The widget's last 12 seconds: a yellow sweep, a red sweep for the last three seconds, then a gray Shutting down screen"><br><br><img src="docs/screenshots/anim-widget-cancel.gif" alt="Cancelling from the widget: red spreads from the stop button and the time folds away"></td>
+    <td width="60%"><img src="docs/screenshots/anim-start-cancel.gif" alt="Scheduling a restart, then cancelling it: Onyx spreads from the button and the window returns to scheduling"></td>
+    <td width="40%"><img src="docs/screenshots/anim-widget-finish.gif" alt="The widget's last 12 seconds: a sweep each second, stronger for the last three, then an Obsidian Shutting down screen"><br><br><img src="docs/screenshots/anim-widget-cancel.gif" alt="Cancelling from the widget: Onyx spreads from the stop button and the time folds away"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Schedule and cancel</b> — the view slides to the countdown; cancelling turns the window red and says what was cancelled</sub></td>
+    <td align="center"><sub><b>Schedule and cancel</b> — the view slides to the countdown; cancelling turns the window Onyx and says what was cancelled</sub></td>
     <td align="center"><sub><b>Widget</b> — a sweep marks each of the last seconds; cancelling folds the time away</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/anim-finish.gif" alt="The main window's last 12 seconds: the ring turns yellow, then red, and the window fades to gray with Shutting down"></td>
+    <td colspan="2"><img src="docs/screenshots/anim-finish.gif" alt="The main window's last 12 seconds: the countdown counts out, then the window fades to Obsidian with Shutting down"></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub><b>Final seconds</b> — the ring turns yellow for the last 10 seconds and red for the last 3, then the window fades to gray while the action starts</sub></td>
+    <td colspan="2" align="center"><sub><b>Final seconds</b> — the last 10 seconds are called out, then the window fades to Obsidian while the action starts</sub></td>
   </tr>
 </table>
 
@@ -64,20 +67,21 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 **Countdown**
 
 - A progress ring with large, fixed-width digits and the exact scheduled time.
-- The ring turns yellow for the last 10 seconds and red for the last 3. You can cancel until the end.
-- Cancelling turns the window red, names the cancelled action, and returns you to scheduling.
-- When the time is up, the window fades to gray and shows “Shutting down…”, “Restarting…”, or “Going to sleep…”.
+- The last 10 seconds are called out (“starts soon”), and you can cancel until the end.
+- Cancelling turns the window Onyx, names the cancelled action, and returns you to scheduling.
+- When the time is up, the window fades to Obsidian and shows “Shutting down…”, “Restarting…”, or “Going to sleep…”.
 
 **Widget and tray**
 
 - A 350 × 52 always-on-top widget with the countdown, a progress bar, and cancel, expand, minimize, and close buttons. It opens at the top centre of the screen and can be dragged anywhere; the full view returns to the centre.
-- In the final seconds a fill sweeps across the widget each second, yellow and then red.
+- In the final seconds a wash sweeps across the widget each second, stronger for the last three.
 - Optionally switch to the widget as soon as a timer starts.
 - Minimize to the system tray and the timer keeps running.
 
 **Personal**
 
-- Light and dark themes with a soft gradient backdrop and translucent cards. Light is the default.
+- Light and dark themes in the IMPERK monochrome palette: Obsidian, Onyx, Silver, and white, with no gradients or shadows. Light is the default.
+- Space Grotesk for the interface and Manrope for the countdown, with every digit in a fixed-width cell so the time never shifts.
 - English and Turkish, including dates and messages.
 - 12- or 24-hour clock: follows your system, or choose one.
 - Settings and logs live in your user profile, so moving the program keeps them.
@@ -87,7 +91,7 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 - Only fixed, allowlisted system commands run. Closing the app cancels any pending action.
 - A dry-run mode lets you try everything without touching your computer.
 - The only network access is the update check, which you can turn off. No HTTP listener.
-- Native builds for Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel, each with the app icon.
+- Native builds for Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel, each with the IMPERK icon. The tray icon follows a light or dark taskbar.
 
 ## Screenshots
 
@@ -112,7 +116,7 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/light-warning.png" alt="Final seconds with a yellow ring"></td>
+    <td width="50%"><img src="docs/screenshots/light-warning.png" alt="Final seconds"></td>
     <td width="50%"><img src="docs/screenshots/light-cancelled.png" alt="Restart cancelled screen"></td>
   </tr>
   <tr>
@@ -120,7 +124,7 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
     <td align="center"><sub><b>Cancelled</b></sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/light-done.png" alt="Gray screen with Shutting down"></td>
+    <td><img src="docs/screenshots/light-done.png" alt="Obsidian screen with Shutting down"></td>
     <td><img src="docs/screenshots/light-clock.png" alt="Scheduling at a clock time"></td>
   </tr>
   <tr>
@@ -140,31 +144,33 @@ PC Closer turns your computer off, restarts it, or puts it to sleep when you cho
 <p align="center">
   <img src="docs/screenshots/light-widget.png" alt="Widget, light theme" width="49%">
   <img src="docs/screenshots/dark-widget.png" alt="Widget, dark theme" width="49%"><br>
-  <img src="docs/screenshots/dark-widget-warning.png" alt="Widget, yellow final seconds" width="49%">
-  <img src="docs/screenshots/dark-widget-critical.png" alt="Widget, red final seconds" width="49%"><br>
+  <img src="docs/screenshots/dark-widget-warning.png" alt="Widget, final seconds" width="49%">
+  <img src="docs/screenshots/dark-widget-critical.png" alt="Widget, last three seconds" width="49%"><br>
   <img src="docs/screenshots/dark-widget-cancelled.png" alt="Widget, cancelled" width="49%">
   <img src="docs/screenshots/dark-widget-done.png" alt="Widget, action starting" width="49%"><br>
   <sub><b>Widget</b> — running, final seconds, cancelled, and starting</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/light-about.png" alt="About window with Codnect and Allo credits" width="60%">
+  <img src="docs/screenshots/light-about.png" alt="About window with the IMPERK logo, BY NIDUSBYTE, and credits" width="60%">
 </p>
 
 ## Download
 
-Get the latest version from [**GitHub Releases**](https://github.com/berksemerci/pc-closer/releases/latest). Each release includes `SHA256SUMS.txt` so you can verify your download.
+Get the latest version from [**GitHub Releases**](https://github.com/berksemerci/imperk/releases/latest). Each release includes `SHA256SUMS.txt` so you can verify your download.
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `PC-Closer-v1.2.0-windows-x64.zip` | Open `PC Closer.exe` |
-| Linux x64 | `PC-Closer-v1.2.0-linux-x64.tar.gz` | Run `./install.sh` to add PC Closer to your applications menu, or run `./pc-closer` |
-| macOS Apple Silicon (M1 and later) | `PC-Closer-v1.2.0-macos-apple-silicon.tar.gz` | Open `PC Closer.app` |
-| macOS Intel | `PC-Closer-v1.2.0-macos-intel.tar.gz` | Open `PC Closer.app` |
+| Windows x64 | `IMPERK-v<version>-windows-x64.zip` | Open `IMPERK.exe` |
+| Linux x64 | `IMPERK-v<version>-linux-x64.tar.gz` | Run `./install.sh` to add IMPERK to your applications menu, or run `./imperk` |
+| macOS Apple Silicon (M1 and later) | `IMPERK-v<version>-macos-apple-silicon.tar.gz` | Open `IMPERK.app` |
+| macOS Intel | `IMPERK-v<version>-macos-intel.tar.gz` | Open `IMPERK.app` |
 
-- **Linux** builds target Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed. `install.sh` installs for your user only: the program in `~/.local/bin`, plus the icon and menu entry.
+Releases up to 1.2.0 were published as PC Closer, with `PC-Closer-v…` archives. Newer releases also carry `PC-Closer-v…` archives with the same build, so PC Closer 1.2.0 can update itself to IMPERK; download the `IMPERK-v…` archive yourself.
+
+- **Linux** builds target Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed. `install.sh` installs for your user only: the program in `~/.local/bin`, plus the icon and menu entry. It also removes the menu entry of an earlier PC Closer install.
 - **macOS** builds are ad-hoc signed and not notarized, so Gatekeeper may block the first launch. Right-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.
-- **Development builds** are attached to each successful [Go desktop builds](https://github.com/berksemerci/pc-closer/actions/workflows/go-desktop.yml) run (GitHub sign-in required, kept for 30 days).
+- **Development builds** are attached to each successful [Go desktop builds](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml) run (GitHub sign-in required, kept for 30 days).
 
 ## Settings
 
@@ -179,9 +185,9 @@ Open **Settings** from the title bar. Changes apply at once, keep a running time
 | Updates | **Check now** or **Install**, and *Check automatically* | On |
 | Force close open apps | On or off | Off |
 
-**Updates.** PC Closer looks for a new version when it opens and once a day while it runs; turn off *Check automatically* to stop this, and use **Check now** at any time. It reads the latest version from GitHub Releases and tells you once when a newer one is out. Nothing is downloaded until you click **Install**: PC Closer then downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, replaces itself (the whole `PC Closer.app` on macOS), and restarts. Installing waits while a timer runs. If PC Closer cannot write to its folder, for example under Program Files, Settings links to the download page instead.
+**Updates.** IMPERK looks for a new version when it opens and once a day while it runs; turn off *Check automatically* to stop this, and use **Check now** at any time. It reads the latest version from GitHub Releases and tells you once when a newer one is out. Nothing is downloaded until you click **Install**: IMPERK then downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, replaces itself (the whole `IMPERK.app` on macOS), and restarts. Installing waits while a timer runs. A copy updated from PC Closer keeps its file name, such as `PC Closer.exe`; only the program inside changes. If IMPERK cannot write to its folder, for example under Program Files, Settings links to the download page instead.
 
-**Force close open apps.** Apps can normally delay a shutdown or restart, for example to ask you to save a document. With this on, PC Closer closes them without waiting, and unsaved work in them is lost. Sleep is not affected.
+**Force close open apps.** Apps can normally delay a shutdown or restart, for example to ask you to save a document. With this on, IMPERK closes them without waiting, and unsaved work in them is lost. Sleep is not affected.
 
 | Platform | Force close |
 | --- | --- |
@@ -189,16 +195,16 @@ Open **Settings** from the title bar. Changes apply at once, keep a running time
 | Linux | Adds `-i` to `systemctl`, ignoring inhibitor locks held by apps |
 | macOS | Not available: macOS always lets apps ask to save, and forcing past that needs administrator rights |
 
-**Where things are saved.** Settings and logs stay in your user profile, not next to the program. The log file rolls over at 1 MB and the three most recent old logs are kept, so the folder stays small.
+**Where things are saved.** Settings and logs stay in your user profile, not next to the program. The log file rolls over at 1 MB and the three most recent old logs are kept, so the folder stays small. On first launch IMPERK copies the settings PC Closer saved, so an update keeps your choices.
 
 | | Windows | macOS | Linux |
 | --- | --- | --- | --- |
-| Settings | `%APPDATA%\fyne\com.pccloser.timer` | `~/Library/Preferences/fyne/com.pccloser.timer` | `~/.config/fyne/com.pccloser.timer` |
-| Logs | `%LOCALAPPDATA%\PC Closer\logs` | `~/Library/Logs/PC Closer` | `~/.local/state/pc-closer/logs` |
+| Settings | `%APPDATA%\fyne\com.nidusbyte.imperk` | `~/Library/Preferences/fyne/com.nidusbyte.imperk` | `~/.config/fyne/com.nidusbyte.imperk` |
+| Logs | `%LOCALAPPDATA%\IMPERK\logs` | `~/Library/Logs/IMPERK` | `~/.local/state/imperk/logs` |
 
 ## Power actions
 
-When the countdown reaches zero, PC Closer runs the selected action right away. Each action maps to a fixed, allowlisted command, and your operating system's permissions still apply.
+When the countdown reaches zero, IMPERK runs the selected action right away. Each action maps to a fixed, allowlisted command, and your operating system's permissions still apply.
 
 | Action | Windows | Linux | macOS |
 | --- | --- | --- | --- |
@@ -210,15 +216,15 @@ To try the app without touching your computer, start it in **dry-run mode**. Tim
 
 ```powershell
 # Windows (PowerShell)
-$env:PC_CLOSER_DRY_RUN = "1"; & ".\PC Closer.exe"
+$env:IMPERK_DRY_RUN = "1"; & ".\IMPERK.exe"
 ```
 
 ```sh
 # Linux
-PC_CLOSER_DRY_RUN=1 ./pc-closer
+IMPERK_DRY_RUN=1 ./imperk
 
 # macOS
-PC_CLOSER_DRY_RUN=1 "PC Closer.app/Contents/MacOS/pc-closer"
+IMPERK_DRY_RUN=1 IMPERK.app/Contents/MacOS/imperk
 ```
 
 > [!IMPORTANT]
@@ -237,20 +243,20 @@ PC_CLOSER_DRY_RUN=1 "PC Closer.app/Contents/MacOS/pc-closer"
 **Run and build**
 
 ```sh
-git clone https://github.com/berksemerci/pc-closer.git
-cd pc-closer
+git clone https://github.com/berksemerci/imperk.git
+cd imperk
 
-go run ./cmd/pc-closer                       # run from source
-go build -o dist-go/ ./cmd/pc-closer         # build a binary into dist-go/
+go run ./cmd/imperk                       # run from source
+go build -o dist-go/ ./cmd/imperk         # build a binary into dist-go/
 ```
 
 For a Windows executable that opens without a console window:
 
 ```powershell
-go build -ldflags=-H=windowsgui -o dist-go/pc-closer.exe ./cmd/pc-closer
+go build -ldflags=-H=windowsgui -o dist-go/IMPERK.exe ./cmd/imperk
 ```
 
-To build a release archive, run `pwsh -File scripts/package-desktop.ps1` on the target OS. It also needs `objdump` and `windres` on Windows, `tar` and `ldd` on Linux, or `tar` and the Xcode command-line tools on macOS.
+To build a release archive, run `pwsh -File scripts/package-desktop.ps1` on the target OS. It writes the `IMPERK-v…` archive and the legacy `PC-Closer-v…` one, and also needs `objdump` and `windres` on Windows, `tar` and `ldd` on Linux, or `tar` and the Xcode command-line tools on macOS.
 
 **Tests**
 
@@ -263,9 +269,9 @@ go test -race ./internal/timer ./internal/scheduler ./internal/power ./internal/
 
 Tests use fake power services and never shut down the machine. CI runs them and packages the app on all four platforms for every push.
 
-**App icon and screenshots**
+**Icons and screenshots**
 
-- `go run ./tools/mkicon` draws the app icon and writes the `.ico`, `.icns`, and `.png` files in `packaging/icons`, plus the in-app logo. After changing the icon or `packaging/VERSION`, run `scripts/windows-resource.ps1` to update the icon and version linked into the Windows executable.
+- The icons in `packaging/icons` and the marks in `assets/brand` come from the IMPERK brand asset pack. After changing the icon or `packaging/VERSION`, run `scripts/windows-resource.ps1` to update the icon and version linked into the Windows executable.
 - The README images are generated from the app itself. This renders every screen and animation and writes the finished images, GIFs included, to `docs/screenshots`:
 
   ```sh
@@ -275,8 +281,8 @@ Tests use fake power services and never shut down the machine. CI runs them and 
 ## Architecture
 
 ```text
-cmd/pc-closer          Entry point: creates the Procyon application; Windows icon and version resource
-internal/bootstrap     Procyon runner that owns the Fyne event loop and app lifecycle
+cmd/imperk             Entry point: creates the Procyon application; Windows icon and version resource
+internal/bootstrap     Procyon runner that owns the Fyne event loop and app lifecycle; moves PC Closer settings
 internal/timer         Timer state machine: single source of truth, final warning, at-most-once execution
 internal/scheduler     Chrono adapter with exact-deadline precision and cancellation
 internal/power         Allowlisted native power commands and force close, behind build constraints
@@ -285,25 +291,24 @@ internal/clockfmt      Reads whether the system uses a 12- or 24-hour clock
 internal/logging       Logy-backed logger that writes rotating log files to the user's log folder
 internal/ui            Fyne views, widget, time fields, Settings, About, themes, effects, translations
 packaging              Version number, icons, and per-platform packaging files
-assets                 In-app logo, line icons, and the embedded Allo and Geist Mono fonts
-tools/mkicon           Draws the app icon in every format
+assets                 IMPERK marks, line icons, and the embedded Space Grotesk and Manrope fonts
 third_party            Patched copy of a dependency, used through go.mod (see third_party/README.md)
 scripts                Release packaging and the Windows icon resource
 ```
 
-PC Closer is written in Go. The only other code is platform glue: PowerShell scripts for packaging and the Windows resource, and a shell script that installs the Linux build.
+IMPERK is written in Go. The only other code is platform glue: PowerShell scripts for packaging and the Windows resource, and a shell script that installs the Linux build.
 
 1. **Procyon** starts the application and registers a singleton runner. Its blocking `Run` method owns the Fyne main loop, and `Dispose` cancels everything cleanly on exit.
 2. The **timer engine** holds one immutable scheduled action with an absolute deadline. Each schedule gets a new generation, so stale callbacks are rejected and an action runs at most once.
 3. **Chrono** schedules the one-shot deadline. The adapter corrects Chrono's whole-second truncation so the action fires at the exact deadline, and one cancellation handle stops both timers.
-4. **Logy** records lifecycle events. Power actions go through a typed, allowlisted service; tests use fakes, and `PC_CLOSER_DRY_RUN=1` skips the action.
-5. The **interface** draws everything with Fyne canvas objects: gradients, translucent cards, and animations that run through one motion driver, so the screenshot generator can record them frame by frame.
+4. **Logy** records lifecycle events. Power actions go through a typed, allowlisted service; tests use fakes, and `IMPERK_DRY_RUN=1` skips the action.
+5. The **interface** draws everything with Fyne canvas objects: flat monochrome surfaces and animations that run through one motion driver, so the screenshot generator can record them frame by frame.
 
 ## Acknowledgements
 
-PC Closer would not exist in its current form without the open-source work of [**@codnect**](https://github.com/codnect). Huge thanks to the Codnect team and contributors for a clean, well-designed Go ecosystem. It made my first Go application a genuinely enjoyable experience.
+IMPERK would not exist in its current form without the open-source work of [**@codnect**](https://github.com/codnect). Huge thanks to the Codnect team and contributors for a clean, well-designed Go ecosystem. It made my first Go application a genuinely enjoyable experience.
 
-| Component | Role in PC Closer | License |
+| Component | Role in IMPERK | License |
 | --- | --- | --- |
 | [**Procyon**](https://github.com/codnect/procyon) by [@codnect](https://github.com/codnect) (`go.codnect.io/procyon`) | Application framework: component registration, lifecycle, and clean shutdown | Apache 2.0 |
 | [**Chrono**](https://github.com/codnect/chrono) by [@codnect](https://github.com/codnect) (`codnect.io/chrono`) | Task scheduler for the one-shot power action deadline | MIT |
@@ -313,8 +318,8 @@ PC Closer would not exist in its current form without the open-source work of [*
 Thanks also to:
 
 - [**Fyne**](https://fyne.io/) ([@fyne-io](https://github.com/fyne-io)) — the cross-platform GUI toolkit behind every window, widget, and tray menu (BSD 3-Clause).
-- [**Allo**](https://allo.joshpuckett.me/) by [Josh Puckett](https://github.com/joshpuckett/allo) — the interface typeface, built on Inter. PC Closer embeds static Regular and SemiBold instances at roundness 40 (SIL Open Font License 1.1).
-- [**Geist Mono**](https://github.com/vercel/geist-font) by Vercel — the countdown digits (SIL Open Font License 1.1).
+- [**Space Grotesk**](https://fonts.google.com/specimen/Space+Grotesk) by Florian Karsten — the interface typeface, embedded as static Medium and SemiBold instances (SIL Open Font License 1.1).
+- [**Manrope**](https://fonts.google.com/specimen/Manrope) by Mikhail Sharanda — the countdown and times, embedded as a static SemiBold instance (SIL Open Font License 1.1).
 - The **Go team**, for a language and toolchain that make native, single-binary desktop apps this approachable.
 
 Font license notices are in [`assets/fonts`](assets/fonts).
@@ -323,16 +328,17 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
+| **Unreleased** | PC Closer is now **IMPERK**, a NidusByte brand. New monochrome design from the brand guidelines: Obsidian, Onyx, Silver, and white with no gradients or shadows, the IMPERK emblem and wordmark, Space Grotesk and Manrope, fixed-width countdown digits, and a tray icon that follows the taskbar theme. The repository is now `berksemerci/imperk`. Settings carry over from PC Closer, and PC Closer 1.2.0 can update itself to IMPERK. |
 | **1.2.0** | Updates install from Settings: the package is downloaded, checked against its SHA-256 sum, and the app restarts into it. Update checks are on by default, run daily while the app is open, and no longer hit GitHub's API limit. The mouse wheel steps the time fields, the digits roll to each new value, and the delay's hours stop at 23. PC Closer no longer leaves an empty `logy.log` in the folder it starts from. |
 | **1.1.9** | The widget opens at the top centre of the screen and can be dragged from anywhere but its buttons; the full view returns to the centre. Windows can now be moved on macOS and Linux too. Settings and About no longer leave empty space at the bottom. |
 | **1.1.8** | Moves to the rewritten Logy (`go.codnect.io/logy`): log files now rotate at 1 MB and keep three backups. Requires Go 1.27 to build. No visible changes in the app. |
 | **1.1.7** | New design: light and dark themes with gradients and translucent cards, the Allo typeface, and a new app icon. Typed time entry, 12- and 24-hour clocks, Turkish, Settings (updates, force close, widget on start), animated cancel and finish states, logs in the user's folder, and clearer archive names. |
 | **1.0.0** | Full rewrite in Go with Fyne and Codnect: one native binary per platform. |
-| Tauri | The first version, built with Tauri, Rust, React, and TypeScript. Its source is no longer in the repository but stays in the git history; see the [original README](https://github.com/berksemerci/pc-closer/blob/c64c83347f7fe832bcb5e3f5dc983c390a2d9cd8/README.md). |
+| Tauri | The first version, built with Tauri, Rust, React, and TypeScript. Its source is no longer in the repository but stays in the git history; see the [original README](https://github.com/berksemerci/imperk/blob/c64c83347f7fe832bcb5e3f5dc983c390a2d9cd8/README.md). |
 
 ## Support
 
-If PC Closer is useful to you, you can support it on [**Buy Me a Coffee**](https://buymeacoffee.com/berksemerci). Bug reports and ideas are welcome in [Issues](https://github.com/berksemerci/pc-closer/issues).
+If IMPERK is useful to you, you can support it on [**Buy Me a Coffee**](https://buymeacoffee.com/berksemerci). Bug reports and ideas are welcome in [Issues](https://github.com/berksemerci/imperk/issues).
 
 ## License
 
@@ -340,5 +346,5 @@ No project license has been published yet, so all rights are reserved by the aut
 
 <div align="center">
 <br>
-<sub>Made with Go by <a href="https://github.com/berksemerci">Berk Semerci</a> · Powered by <a href="https://github.com/codnect">Codnect</a> and <a href="https://fyne.io/">Fyne</a></sub>
+<sub>IMPERK by NidusByte · Made with Go by <a href="https://github.com/berksemerci">Berk Semerci</a> · Powered by <a href="https://github.com/codnect">Codnect</a> and <a href="https://fyne.io/">Fyne</a></sub>
 </div>

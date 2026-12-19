@@ -28,7 +28,8 @@ const (
 	lastFrameMS  = 1200 // pause on the last frame before a GIF loops
 )
 
-var shadowColor = color.NRGBA{R: 15, G: 23, B: 42, A: 92}
+// frameColor outlines each window: Silver, as the brand has no shadows.
+var frameColor = silver
 
 func composeReadmeImages(raw, out string) error {
 	if err := os.MkdirAll(out, 0o755); err != nil {
@@ -49,7 +50,7 @@ func composeReadmeImages(raw, out string) error {
 		if err != nil {
 			return err
 		}
-		if err := savePNG(filepath.Join(out, name+".png"), withShadow(rounded(window, cornerRadius*stillScale), stillScale)); err != nil {
+		if err := savePNG(filepath.Join(out, name+".png"), withFrame(rounded(window, cornerRadius*stillScale), stillScale)); err != nil {
 			return err
 		}
 	}
@@ -80,7 +81,7 @@ func composeHero(raw, out string) error {
 		if err != nil {
 			return nil, err
 		}
-		return withShadow(rounded(img, cornerRadius*stillScale), stillScale), nil
+		return withFrame(rounded(img, cornerRadius*stillScale), stillScale), nil
 	}
 	light, err := load("light-main")
 	if err != nil {
@@ -129,88 +130,21 @@ func rounded(src image.Image, radius float32) *image.NRGBA {
 	return out
 }
 
-// withShadow places a window on a transparent canvas over a soft drop shadow.
-func withShadow(window *image.NRGBA, scale int) *image.NRGBA {
-	blur := 22 * scale / 2
-	offset := 12 * scale / 2
+// withFrame places a window on a transparent canvas with a margin and a
+// hairline Silver outline, so light windows keep an edge on light pages.
+func withFrame(window *image.NRGBA, scale int) *image.NRGBA {
 	pad := 36 * scale / 2
 	w, h := window.Bounds().Dx(), window.Bounds().Dy()
-	cw, ch := w+2*pad, h+2*pad
-
-	// Shadow: the window's silhouette, moved down and blurred.
-	alpha := make([]float32, cw*ch)
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
-			ty := y + pad + offset
-			if ty < ch {
-				alpha[ty*cw+x+pad] = float32(window.NRGBAAt(x, y).A) / 255 * float32(shadowColor.A) / 255
-			}
+	canvas := image.NewNRGBA(image.Rect(0, 0, w+2*pad, h+2*pad))
+	silhouette := image.NewUniform(frameColor)
+	for dy := -scale; dy <= scale; dy += scale {
+		for dx := -scale; dx <= scale; dx += scale {
+			at := window.Bounds().Add(image.Pt(pad+dx, pad+dy))
+			draw.DrawMask(canvas, at, silhouette, image.Point{}, window, image.Point{}, draw.Over)
 		}
-	}
-	gaussianBlur(alpha, cw, ch, float64(blur))
-	canvas := image.NewNRGBA(image.Rect(0, 0, cw, ch))
-	for i, a := range alpha {
-		canvas.Pix[i*4+0], canvas.Pix[i*4+1], canvas.Pix[i*4+2] = shadowColor.R, shadowColor.G, shadowColor.B
-		canvas.Pix[i*4+3] = uint8(math.Round(float64(min(1, a)) * 255))
 	}
 	draw.Draw(canvas, window.Bounds().Add(image.Pt(pad, pad)), window, image.Point{}, draw.Over)
 	return canvas
-}
-
-// gaussianBlur approximates a Gaussian blur with three box blurs.
-func gaussianBlur(values []float32, w, h int, sigma float64) {
-	if sigma <= 0 {
-		return
-	}
-	// Box widths for three passes (Kovesi).
-	ideal := math.Sqrt(12*sigma*sigma/3 + 1)
-	lower := int(math.Floor(ideal))
-	if lower%2 == 0 {
-		lower--
-	}
-	upper := lower + 2
-	m := int(math.Round((12*sigma*sigma - 3*float64(lower*lower) - 12*float64(lower) - 9) / (-4*float64(lower) - 4)))
-	tmp := make([]float32, len(values))
-	for pass := 0; pass < 3; pass++ {
-		size := lower
-		if pass >= m {
-			size = upper
-		}
-		radius := (size - 1) / 2
-		boxBlur(values, tmp, w, h, radius, true)
-		boxBlur(tmp, values, w, h, radius, false)
-	}
-}
-
-func boxBlur(src, dst []float32, w, h, r int, horizontal bool) {
-	length, lines := w, h
-	if !horizontal {
-		length, lines = h, w
-	}
-	at := func(line, i int) int {
-		if horizontal {
-			return line*w + i
-		}
-		return i*w + line
-	}
-	scale := 1 / float32(2*r+1)
-	for line := 0; line < lines; line++ {
-		var sum float32
-		for i := -r; i <= r; i++ {
-			if i >= 0 && i < length {
-				sum += src[at(line, i)]
-			}
-		}
-		for i := 0; i < length; i++ {
-			dst[at(line, i)] = sum * scale
-			if out := i - r; out >= 0 {
-				sum -= src[at(line, out)]
-			}
-			if in := i + r + 1; in < length {
-				sum += src[at(line, in)]
-			}
-		}
-	}
 }
 
 // composeGIF turns a frame folder into a looping GIF. every=2 keeps every

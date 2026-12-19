@@ -14,7 +14,7 @@ type Logger struct {
 
 func New(name string) *Logger {
 	if name == "" {
-		name = "pc-closer"
+		name = "imperk"
 	}
 	return &Logger{delegate: logy.Named(name)}
 }

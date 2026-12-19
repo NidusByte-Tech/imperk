@@ -11,13 +11,13 @@ import (
 )
 
 func TestNewUsesStableDefaultName(t *testing.T) {
-	if got := New("").Name(); got != "pc-closer" {
+	if got := New("").Name(); got != "imperk" {
 		t.Fatalf("default logger name = %q", got)
 	}
 }
 
 func TestNewPreservesExplicitName(t *testing.T) {
-	if got := New("pc-closer.timer").Name(); got != "pc-closer.timer" {
+	if got := New("imperk.timer").Name(); got != "imperk.timer" {
 		t.Fatalf("logger name = %q", got)
 	}
 }
@@ -27,7 +27,7 @@ func TestConfigureFileWritesToTheFolder(t *testing.T) {
 	if err := ConfigureFile(dir); err != nil {
 		t.Fatal(err)
 	}
-	New("pc-closer.test").Info(context.Background(), "hello {}", "file")
+	New("imperk.test").Info(context.Background(), "hello {}", "file")
 	data, err := os.ReadFile(filepath.Join(dir, FileName))
 	if err != nil {
 		t.Fatal(err)

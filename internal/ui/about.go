@@ -9,7 +9,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-const aboutWidth, aboutHeight = 490, 420
+const aboutWidth, aboutHeight = 520, 410
 
 func (d *Desktop) showAbout() {
 	if d.aboutWindow != nil {
@@ -17,7 +17,7 @@ func (d *Desktop) showAbout() {
 		d.aboutWindow.RequestFocus()
 		return
 	}
-	window := createWindow(d.app, T("About PC Closer"))
+	window := createWindow(d.app, T("About IMPERK"))
 	d.aboutWindow = window
 	window.SetPadded(false)
 	window.SetFixedSize(true)
@@ -27,23 +27,24 @@ func (d *Desktop) showAbout() {
 		}
 	})
 	note := func(text string) fyne.CanvasObject { return textLine(text, 12, current.muted, false) }
-	heading := container.NewBorder(nil, nil, nil, container.NewCenter(brandLogo(42)),
-		container.New(layout.NewCustomPaddedVBoxLayout(2),
-			textLine("PC Closer", sizeSection, current.ink, true),
-			note(T("A desktop utility by Berk Semerci")+" · "+Tf("Version %s", d.services.Version)),
+	heading := container.NewBorder(nil, nil, nil, container.NewCenter(brandMark(44, current.ink)),
+		container.New(layout.NewCustomPaddedVBoxLayout(5),
+			container.NewHBox(brandWordmark(18, current.ink)),
+			textLine(brandAttribution, 10, attributionColor(), true),
+			note(brandMotto+"  ·  "+Tf("Version %s · Developed by Berk Semerci", d.services.Version)),
 		))
 	built := glassPanel(container.New(layout.NewCustomPaddedVBoxLayout(4),
 		container.NewBorder(nil, nil, container.NewCenter(textLine(T("Built with Go, Fyne, and Codnect"), sizeCardTitle, current.ink, true)),
 			aboutLink(T("Codnect on GitHub"), "https://github.com/codnect")),
 		note(T("Procyon runs the app, Chrono schedules actions, and Logy handles logging.")),
-		container.NewBorder(nil, nil, container.NewCenter(note(T("Typeface: Allo by Josh Puckett. Numbers: Geist Mono."))),
-			aboutLink("Allo", "https://github.com/joshpuckett/allo")),
+		container.NewBorder(nil, nil, container.NewCenter(note(T("Typefaces: Space Grotesk and Manrope."))),
+			aboutLink("Google Fonts", "https://fonts.google.com/specimen/Space+Grotesk")),
 	), 16, 10, 14)
 	licenses := glassPanel(container.New(layout.NewCustomPaddedVBoxLayout(3),
 		textLine(T("Licenses"), sizeCardTitle, current.ink, true),
 		note(T("Project license: none published. Fyne: BSD 3-Clause.")),
 		note(T("Procyon and Logy: Apache 2.0. Chrono: MIT.")),
-		note(T("Allo and Geist Mono: SIL Open Font License 1.1.")),
+		note(T("Space Grotesk and Manrope: SIL Open Font License 1.1.")),
 	), 16, 10, 14)
 	content := container.New(layout.NewCustomPaddedVBoxLayout(10),
 		heading,

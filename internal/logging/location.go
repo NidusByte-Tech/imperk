@@ -10,34 +10,34 @@ import (
 )
 
 // FileName is the log file written inside Dir.
-const FileName = "pc-closer.log"
+const FileName = "imperk.log"
 
 // Dir returns the per-user folder for log files, so logs stay in place when
 // the program is moved:
 //
-//	Windows: %LOCALAPPDATA%\PC Closer\logs
-//	macOS:   ~/Library/Logs/PC Closer
-//	Linux:   $XDG_STATE_HOME/pc-closer/logs (default ~/.local/state/pc-closer/logs)
+//	Windows: %LOCALAPPDATA%\IMPERK\logs
+//	macOS:   ~/Library/Logs/IMPERK
+//	Linux:   $XDG_STATE_HOME/imperk/logs (default ~/.local/state/imperk/logs)
 func Dir() (string, error) {
 	home, homeErr := os.UserHomeDir()
 	switch runtime.GOOS {
 	case "windows":
 		if base := os.Getenv("LOCALAPPDATA"); base != "" {
-			return filepath.Join(base, "PC Closer", "logs"), nil
+			return filepath.Join(base, "IMPERK", "logs"), nil
 		}
 		if cache, err := os.UserCacheDir(); err == nil {
-			return filepath.Join(cache, "PC Closer", "logs"), nil
+			return filepath.Join(cache, "IMPERK", "logs"), nil
 		}
 	case "darwin":
 		if homeErr == nil {
-			return filepath.Join(home, "Library", "Logs", "PC Closer"), nil
+			return filepath.Join(home, "Library", "Logs", "IMPERK"), nil
 		}
 	default:
 		if state := os.Getenv("XDG_STATE_HOME"); state != "" {
-			return filepath.Join(state, "pc-closer", "logs"), nil
+			return filepath.Join(state, "imperk", "logs"), nil
 		}
 		if homeErr == nil {
-			return filepath.Join(home, ".local", "state", "pc-closer", "logs"), nil
+			return filepath.Join(home, ".local", "state", "imperk", "logs"), nil
 		}
 	}
 	if homeErr != nil {

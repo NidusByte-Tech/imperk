@@ -5,7 +5,7 @@ package power
 import (
 	"fmt"
 
-	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/imperk/internal/timer"
 )
 
 // ForceCloseSupported is false on platforms without native power actions.

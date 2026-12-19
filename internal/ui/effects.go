@@ -12,7 +12,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer/assets"
+	"github.com/berksemerci/imperk/assets"
 )
 
 // animationsEnabled reports whether transitions should play. Tests and the
@@ -101,32 +101,6 @@ func mixColor(from, to color.NRGBA, progress float32) color.NRGBA {
 	return color.NRGBA{R: mix(from.R, to.R), G: mix(from.G, to.G), B: mix(from.B, to.B), A: mix(from.A, to.A)}
 }
 
-// roundedGradient draws a horizontal gradient clipped to a rounded rectangle
-// with anti-aliased corners. The corner radius is a fraction of the height
-// (the raster draws in device pixels); 0.5 or more makes a pill.
-func roundedGradient(start, end func() color.NRGBA, radiusFraction float64) *canvas.Raster {
-	return canvas.NewRasterWithPixels(func(x, y, w, h int) color.Color {
-		r := math.Min(.5, radiusFraction) * float64(h)
-		px, py := float64(x)+.5, float64(y)+.5
-		cx := math.Max(r, math.Min(float64(w)-r, px))
-		cy := math.Max(r, math.Min(float64(h)-r, py))
-		dist := math.Hypot(px-cx, py-cy)
-		coverage := math.Max(0, math.Min(1, r-dist+.5))
-		if coverage == 0 {
-			// Fyne picks the image type from the first pixel, so even a
-			// transparent corner must be NRGBA.
-			return color.NRGBA{}
-		}
-		t := float32(0)
-		if w > 1 {
-			t = float32(x) / float32(w-1)
-		}
-		c := mixColor(start(), end(), t)
-		c.A = uint8(float64(c.A) * coverage)
-		return c
-	})
-}
-
 // iconImage renders a named icon in a color at a fixed size.
 func iconImage(name string, shade color.Color, size float32) *canvas.Image {
 	img := canvas.NewImageFromResource(assets.Icon(name, shade))
@@ -135,7 +109,7 @@ func iconImage(name string, shade color.Color, size float32) *canvas.Image {
 	return img
 }
 
-// pillButton is a button with a gradient (primary) or quiet glass (ghost)
+// pillButton is a button with a solid (primary) or quiet outlined (ghost)
 // style, an icon, and a fixed rounded shape.
 type pillButton struct {
 	widget.Button
@@ -143,9 +117,7 @@ type pillButton struct {
 	primary  bool
 	hovered  bool
 	focused  bool
-	// danger draws the ghost button's icon in red.
-	danger bool
-	// inverted is the white button on the red "cancelled" screen.
+	// inverted is the white button on the Onyx "canceled" screen.
 	inverted bool
 }
 
@@ -157,7 +129,7 @@ func newPrimaryButton(label, icon string, tapped func()) *pillButton {
 }
 
 func newGhostButton(label, icon string, tapped func()) *pillButton {
-	b := &pillButton{iconName: icon, danger: true}
+	b := &pillButton{iconName: icon}
 	b.Text, b.OnTapped = label, tapped
 	b.ExtendBaseWidget(b)
 	return b
@@ -180,9 +152,8 @@ func (b *pillButton) CreateRenderer() fyne.WidgetRenderer {
 	if !b.primary {
 		height = 36
 	}
-	glow := canvas.NewRectangle(color.Transparent)
-	glow.CornerRadius = radiusButton
-	fill := roundedGradient(func() color.NRGBA { return current.accent }, func() color.NRGBA { return current.accentEnd }, float64(radiusButton)/40)
+	fill := canvas.NewRectangle(current.accent)
+	fill.CornerRadius = radiusButton
 	ghost := canvas.NewRectangle(current.hover)
 	ghost.CornerRadius = 11
 	ghost.StrokeWidth = 1
@@ -199,8 +170,8 @@ func (b *pillButton) CreateRenderer() fyne.WidgetRenderer {
 		size.SetMinSize(fyne.NewSize(160, height))
 	}
 	face := container.NewCenter(inset(container.New(layout.NewCustomPaddedHBoxLayout(7), container.NewCenter(icon), container.NewCenter(label)), 0, 12))
-	r := &pillButtonRenderer{button: b, glow: glow, fill: fill, ghost: ghost, shine: shine, ring: ring, icon: icon, label: label}
-	r.WidgetRenderer = widget.NewSimpleRenderer(container.NewStack(size, glow, fill, ghost, shine, ring, face))
+	r := &pillButtonRenderer{button: b, fill: fill, ghost: ghost, shine: shine, ring: ring, icon: icon, label: label}
+	r.WidgetRenderer = widget.NewSimpleRenderer(container.NewStack(size, fill, ghost, shine, ring, face))
 	r.Refresh()
 	return r
 }
@@ -208,8 +179,7 @@ func (b *pillButton) CreateRenderer() fyne.WidgetRenderer {
 type pillButtonRenderer struct {
 	fyne.WidgetRenderer
 	button                   *pillButton
-	glow, ghost, shine, ring *canvas.Rectangle
-	fill                     *canvas.Raster
+	fill, ghost, shine, ring *canvas.Rectangle
 	icon                     *canvas.Image
 	label                    *canvas.Text
 }
@@ -217,30 +187,24 @@ type pillButtonRenderer struct {
 func (r *pillButtonRenderer) Refresh() {
 	b := r.button
 	r.label.Text = b.Text
-	textColor := current.ink
-	iconColor := current.danger
+	textColor, iconColor := current.ink, current.ink
 	if b.primary {
 		r.fill.Show()
 		r.ghost.Hide()
 		textColor, iconColor = current.onAccent, current.onAccent
-		r.glow.FillColor = current.accent
-		r.glow.Shadow = canvas.Shadow{Color: current.buttonShadow, BlurRadius: 20, Offset: fyne.NewPos(0, 8), Variant: canvas.DropShadow}
-		r.glow.Show()
+		r.fill.FillColor = current.accent
 	} else {
 		r.fill.Hide()
-		r.glow.Hide()
 		r.ghost.Show()
 		r.ghost.FillColor, r.ghost.StrokeColor = current.hover, current.panelStroke
 		if b.inverted {
 			r.ghost.FillColor, r.ghost.StrokeColor = withAlpha(white, 242), color.Transparent
-			textColor, iconColor = color.NRGBA{R: 159, G: 18, B: 57, A: 255}, color.NRGBA{R: 159, G: 18, B: 57, A: 255}
-		} else if !b.danger {
-			iconColor = current.ink
+			textColor, iconColor = cancelFill, cancelFill
 		}
 	}
 	r.shine.FillColor = color.Transparent
 	if b.hovered && !b.Disabled() {
-		r.shine.FillColor = withAlpha(white, 30)
+		r.shine.FillColor = withAlpha(current.onAccent, 36)
 		if !b.primary && !b.inverted {
 			r.shine.FillColor = current.hover
 		}
@@ -260,7 +224,6 @@ func (r *pillButtonRenderer) Refresh() {
 		iconSize = 17
 	}
 	r.icon.SetMinSize(fyne.NewSquareSize(iconSize))
-	r.glow.Refresh()
 	r.ghost.Refresh()
 	r.shine.Refresh()
 	r.ring.Refresh()
@@ -270,7 +233,7 @@ func (r *pillButtonRenderer) Refresh() {
 	r.WidgetRenderer.Refresh()
 }
 
-// toggle is an on/off switch with a gradient track.
+// toggle is an on/off switch with a solid track.
 type toggle struct {
 	widget.BaseWidget
 	On        bool
@@ -313,8 +276,9 @@ func (t *toggle) Tapped(*fyne.PointEvent) {
 func (t *toggle) CreateRenderer() fyne.WidgetRenderer {
 	off := canvas.NewRectangle(current.track)
 	off.CornerRadius = 10
-	on := roundedGradient(func() color.NRGBA { return current.accent }, func() color.NRGBA { return current.accentEnd }, .5)
-	knob := canvas.NewCircle(white)
+	on := canvas.NewRectangle(current.accent)
+	on.CornerRadius = 10
+	knob := canvas.NewCircle(current.onAccent)
 	knob.Resize(fyne.NewSquareSize(16))
 	ring := canvas.NewRectangle(color.Transparent)
 	ring.CornerRadius = 12
@@ -328,7 +292,7 @@ func (t *toggle) CreateRenderer() fyne.WidgetRenderer {
 type toggleRenderer struct {
 	t       *toggle
 	off     *canvas.Rectangle
-	on      *canvas.Raster
+	on      *canvas.Rectangle
 	knob    *canvas.Circle
 	ring    *canvas.Rectangle
 	objects []fyne.CanvasObject
@@ -365,9 +329,16 @@ func (r *toggleRenderer) Refresh() {
 	if r.t.focused {
 		r.ring.StrokeColor = withAlpha(current.accent, 140)
 	}
-	r.knob.FillColor = white
+	// White on the off track; the opposite of the accent on the on track, so
+	// the knob shows in both themes.
+	knob := white
+	if r.t.On {
+		knob = current.onAccent
+	}
+	r.on.FillColor = current.accent
+	r.knob.FillColor = knob
 	if r.t.disabled {
-		r.knob.FillColor = withAlpha(white, 150)
+		r.knob.FillColor = withAlpha(knob, 150)
 	}
 	r.Layout(r.t.Size())
 	canvas.Refresh(r.off)
@@ -451,37 +422,37 @@ type freeLayout struct{}
 func (freeLayout) MinSize([]fyne.CanvasObject) fyne.Size { return fyne.NewSize(0, 0) }
 func (freeLayout) Layout([]fyne.CanvasObject, fyne.Size) {}
 
-// spreadEffect fills a window with red starting from a point: a growing
-// circle that is replaced by a gradient once it covers the window.
+// spreadEffect fills a window with Onyx starting from a point: a growing
+// circle that is replaced by a full rectangle once it covers the window.
 type spreadEffect struct {
-	layer    *fyne.Container
-	circle   *canvas.Circle
-	gradient *canvas.LinearGradient
-	stop     func()
+	layer  *fyne.Container
+	circle *canvas.Circle
+	cover  *canvas.Rectangle
+	stop   func()
 }
 
 func newSpreadEffect() *spreadEffect {
 	e := &spreadEffect{
-		circle:   canvas.NewCircle(cancelRed),
-		gradient: canvas.NewLinearGradient(cancelRed, cancelDeep, 315),
+		circle: canvas.NewCircle(cancelFill),
+		cover:  canvas.NewRectangle(cancelFill),
 	}
 	e.circle.Hide()
-	e.gradient.Hide()
-	e.layer = container.New(freeLayout{}, e.gradient, e.circle)
+	e.cover.Hide()
+	e.layer = container.New(freeLayout{}, e.cover, e.circle)
 	return e
 }
 
 // play spreads from origin across an area of the given size. covered runs
-// once the red reaches most of the area, so white text can switch on over
-// red rather than over the light background.
+// once the Onyx reaches most of the area, so white text can switch on over
+// Onyx rather than over the light background.
 func (e *spreadEffect) play(origin fyne.Position, area fyne.Size, covered func()) {
 	e.reset()
 	radius := float32(math.Hypot(
 		float64(max(origin.X, area.Width-origin.X)),
 		float64(max(origin.Y, area.Height-origin.Y)),
 	))
-	e.gradient.Resize(area)
-	e.gradient.Move(fyne.NewPos(0, 0))
+	e.cover.Resize(area)
+	e.cover.Move(fyne.NewPos(0, 0))
 	e.circle.Show()
 	notified := false
 	e.stop = animate(600*time.Millisecond, fyne.AnimationEaseOut, func(progress float32) {
@@ -493,19 +464,17 @@ func (e *spreadEffect) play(origin fyne.Position, area fyne.Size, covered func()
 			covered()
 		}
 		if progress >= 1 {
-			e.gradient.Show()
+			e.cover.Show()
 			e.circle.Hide()
 		}
 	})
 }
 
-// fade hides the red over the duration.
+// fade hides the Onyx over the duration.
 func (e *spreadEffect) fade(duration time.Duration, done func()) {
-	start, end := cancelRed, cancelDeep
 	e.stop = animate(duration, fyne.AnimationEaseInOut, func(progress float32) {
-		e.gradient.StartColor = withAlpha(start, uint8(float32(start.A)*(1-progress)))
-		e.gradient.EndColor = withAlpha(end, uint8(float32(end.A)*(1-progress)))
-		e.gradient.Refresh()
+		e.cover.FillColor = withAlpha(cancelFill, uint8(255*(1-progress)))
+		e.cover.Refresh()
 		if progress >= 1 {
 			e.reset()
 			if done != nil {
@@ -521,8 +490,8 @@ func (e *spreadEffect) reset() {
 		e.stop = nil
 	}
 	e.circle.Hide()
-	e.gradient.Hide()
-	e.gradient.StartColor, e.gradient.EndColor = cancelRed, cancelDeep
+	e.cover.Hide()
+	e.cover.FillColor = cancelFill
 }
 
-func (e *spreadEffect) active() bool { return e.gradient.Visible() || e.circle.Visible() }
+func (e *spreadEffect) active() bool { return e.cover.Visible() || e.circle.Visible() }

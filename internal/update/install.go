@@ -23,7 +23,7 @@ import (
 
 // ErrUnsupported means this copy of the app cannot replace itself, for
 // example when it does not run from a release package.
-var ErrUnsupported = errors.New("this copy of PC Closer cannot update itself")
+var ErrUnsupported = errors.New("this copy of IMPERK cannot update itself")
 
 const (
 	maxArchiveBytes = 512 << 20
@@ -60,7 +60,7 @@ func AssetName(version, goos, goarch string) string {
 	if platform == "" {
 		return ""
 	}
-	return fmt.Sprintf("PC-Closer-v%s-%s", strings.TrimPrefix(version, "v"), platform)
+	return fmt.Sprintf("IMPERK-v%s-%s", strings.TrimPrefix(version, "v"), platform)
 }
 
 // Install downloads version and replaces the installed app with it. The
@@ -100,11 +100,11 @@ func (i *Installer) Install(ctx context.Context, version string) (restart func()
 	os.RemoveAll(staged)
 	switch goos {
 	case "windows":
-		err = extractZipFile(archive, pkg+"/PC Closer.exe", staged)
+		err = extractZipFile(archive, pkg+"/IMPERK.exe", staged)
 	case "linux":
-		err = extractTar(archive, pkg+"/pc-closer", staged)
+		err = extractTar(archive, pkg+"/imperk", staged)
 	default: // darwin: the whole bundle
-		err = extractTar(archive, pkg+"/PC Closer.app", staged)
+		err = extractTar(archive, pkg+"/IMPERK.app", staged)
 	}
 	if err != nil {
 		os.RemoveAll(staged)
@@ -167,7 +167,8 @@ func (i *Installer) target(goos string) (string, error) {
 	if goos != "darwin" {
 		return executable, nil
 	}
-	// PC Closer.app/Contents/MacOS/pc-closer
+	// IMPERK.app/Contents/MacOS/imperk. A copy updated from PC Closer keeps
+	// its old file names; only what is inside them changes.
 	bundle := filepath.Dir(filepath.Dir(filepath.Dir(executable)))
 	if !strings.EqualFold(filepath.Ext(bundle), ".app") ||
 		filepath.Base(filepath.Dir(filepath.Dir(executable))) != "Contents" {
@@ -177,7 +178,7 @@ func (i *Installer) target(goos string) (string, error) {
 }
 
 func checkWritable(dir string) error {
-	probe, err := os.CreateTemp(dir, ".pc-closer-update-*")
+	probe, err := os.CreateTemp(dir, ".imperk-update-*")
 	if err != nil {
 		return err
 	}
@@ -230,7 +231,7 @@ func (i *Installer) download(ctx context.Context, link, dir string, want []byte)
 		return "", err
 	}
 	defer response.Body.Close()
-	file, err := os.CreateTemp(dir, ".pc-closer-download-*")
+	file, err := os.CreateTemp(dir, ".imperk-download-*")
 	if err != nil {
 		return "", err
 	}

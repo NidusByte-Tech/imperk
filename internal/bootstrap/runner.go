@@ -6,12 +6,12 @@ import (
 	fyneapp "fyne.io/fyne/v2/app"
 	procyonruntime "go.codnect.io/procyon/runtime"
 
-	"github.com/berksemerci/pc-closer/assets"
-	"github.com/berksemerci/pc-closer/internal/logging"
-	"github.com/berksemerci/pc-closer/internal/power"
-	"github.com/berksemerci/pc-closer/internal/scheduler"
-	"github.com/berksemerci/pc-closer/internal/timer"
-	"github.com/berksemerci/pc-closer/internal/ui"
+	"github.com/berksemerci/imperk/assets"
+	"github.com/berksemerci/imperk/internal/logging"
+	"github.com/berksemerci/imperk/internal/power"
+	"github.com/berksemerci/imperk/internal/scheduler"
+	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/berksemerci/imperk/internal/ui"
 )
 
 // Runner is the Procyon-owned desktop lifecycle. Its Run method deliberately
@@ -32,7 +32,7 @@ func NewRunner() *Runner {
 	schedulerService := scheduler.NewChrono()
 	powerService := power.NewFromEnvironment()
 	return &Runner{
-		logger: logging.New("pc-closer"),
+		logger: logging.New("imperk"),
 		engine: timer.NewEngine(timer.SystemClock{}, schedulerService, powerService),
 		power:  powerService,
 	}
@@ -42,10 +42,15 @@ func (r *Runner) Run(_ procyonruntime.Context, _ *procyonruntime.Args) error {
 	ctx := context.Background()
 	r.logger.Info(ctx, "starting Fyne desktop lifecycle")
 	if !r.power.Enabled() {
-		r.logger.Warn(ctx, "dry-run mode: native power actions are disabled by PC_CLOSER_DRY_RUN=1")
+		r.logger.Warn(ctx, "dry-run mode: native power actions are disabled by IMPERK_DRY_RUN=1")
 	}
 
-	application := fyneapp.NewWithID("com.pccloser.timer")
+	if root, err := fyneConfigRoot(); err == nil {
+		if err := migratePreferences(root); err != nil {
+			r.logger.Warn(ctx, "could not copy PC Closer settings: {}", err)
+		}
+	}
+	application := fyneapp.NewWithID(AppID)
 	application.SetIcon(assets.AppIcon)
 	application.Settings().SetTheme(ui.Theme())
 	r.desktop = ui.New(application, r.engine)

@@ -10,7 +10,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/imperk/internal/timer"
 )
 
 const tileWidth, tileHeight = 212, 56
@@ -24,13 +24,14 @@ type actionOption struct {
 	icon   string
 }
 
-// actionOptions returns the actions in the active palette. Text stays in
-// English; translate it with T when displaying.
+// actionOptions returns the actions in the active palette, all in one tone
+// as the brand is monochrome. Text stays in English; translate it with T
+// when displaying.
 func actionOptions() []actionOption {
 	return []actionOption{
 		{timer.ActionShutdown, "Shut down", "Power off this computer", "Schedule shutdown", current.accent, "power"},
-		{timer.ActionRestart, "Restart", "Reboot this computer", "Schedule restart", current.violet, "restart"},
-		{timer.ActionSleep, "Sleep", "Keep your session open", "Schedule sleep", current.amber, "moon"},
+		{timer.ActionRestart, "Restart", "Reboot this computer", "Schedule restart", current.accent, "restart"},
+		{timer.ActionSleep, "Sleep", "Keep your session open", "Schedule sleep", current.accent, "moon"},
 	}
 }
 
@@ -114,7 +115,7 @@ func (t *actionTile) CreateRenderer() fyne.WidgetRenderer {
 	background.CornerRadius = radiusTile
 	background.StrokeWidth = 1
 	background.SetMinSize(fyne.NewSize(tileWidth, tileHeight))
-	chip := canvas.NewRectangle(tinted(t.option.tone, 46))
+	chip := canvas.NewRectangle(tinted(t.option.tone, 20))
 	chip.CornerRadius = 11
 	chip.SetMinSize(fyne.NewSquareSize(36))
 	icon := iconImage(t.option.icon, t.option.tone, 18)
@@ -185,7 +186,7 @@ func (r *actionTileRenderer) Refresh() {
 		r.background.FillColor = current.hover
 	}
 	if r.tile.selected {
-		r.background.FillColor = tinted(tone, 36)
+		r.background.FillColor = tinted(tone, 10)
 		r.background.StrokeColor = withAlpha(tone, 140)
 		r.radio.StrokeColor = tone
 		r.dot.Hidden = false

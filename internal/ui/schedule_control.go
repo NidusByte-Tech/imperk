@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer/assets"
+	"github.com/berksemerci/imperk/assets"
 )
 
 const modeTrackRadius, modeTrackInset = 12, 3
@@ -41,7 +41,7 @@ type scheduleControl struct {
 	emphasis       float32
 	stopAnimation  func()
 	animating      bool // an emphasis animation is in progress
-	// light draws the control in white, for the red and gray overlays.
+	// light draws the control in white, for the Onyx and Obsidian overlays.
 	light bool
 }
 
@@ -215,16 +215,12 @@ func (r *scheduleControlRenderer) Refresh() {
 	c := r.control
 	r.back.FillColor = color.Transparent
 	r.back.StrokeColor = color.Transparent
-	r.back.Shadow = canvas.Shadow{}
 	r.label.Text = c.Text
 	foreground := current.muted
 	switch c.kind {
 	case kindSegment:
 		if c.emphasis > 0 {
 			r.back.FillColor = mixColor(withAlpha(current.segOn, 0), current.segOn, c.emphasis)
-			if current.variant == lightPalette.variant {
-				r.back.Shadow = canvas.Shadow{Color: withAlpha(current.ink, uint8(36*c.emphasis)), BlurRadius: 3, Offset: fyne.NewPos(0, 1), Variant: canvas.DropShadow}
-			}
 		}
 		if c.selected {
 			foreground = current.ink

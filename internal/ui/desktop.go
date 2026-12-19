@@ -15,8 +15,8 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer/assets"
-	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/imperk/assets"
+	"github.com/berksemerci/imperk/internal/timer"
 )
 
 const (
@@ -65,16 +65,16 @@ type Desktop struct {
 
 	titleControls []*scheduleControl
 	titleText     *canvas.Text
+	titleMark     *canvas.Image
 	stage         *fyne.Container
 	slide         *slideLayout
 	slideStop     func()
 	idleView      fyne.CanvasObject
 	runningView   fyne.CanvasObject
 
-	ringGlow     *canvas.RadialGradient
 	ringTrack    *canvas.Arc
 	progress     *canvas.Arc
-	timeLabel    *canvas.Text
+	timeLabel    *tabularText
 	ringCaption  *canvas.Text
 	summaryCard  *canvas.Rectangle
 	summaryBox   *fyne.Container
@@ -92,7 +92,7 @@ type Desktop struct {
 	stopAfter func()
 
 	doneLayer   *fyne.Container
-	doneWash    *canvas.LinearGradient
+	doneWash    *canvas.Rectangle
 	doneText    *canvas.Text
 	doneSpinner *spinner
 	doneStops   []func()
@@ -103,7 +103,7 @@ type Desktop struct {
 }
 
 func New(app fyne.App, engine *timer.Engine) *Desktop {
-	window := createWindow(app, "PC Closer")
+	window := createWindow(app, "IMPERK")
 	window.Resize(fyne.NewSize(fullWidth, fullHeight))
 	window.SetFixedSize(true)
 	window.CenterOnScreen()
@@ -148,7 +148,7 @@ func (d *Desktop) build() {
 	widgetToggle := newToolbarControl(T("Widget"), "widget", d.toggleCompact)
 	settings := newToolbarControl(T("Settings"), "gear", d.showSettings)
 	about := newToolbarControl(T("About"), "info", d.showAbout)
-	titleBar, controls := d.titleBar(d.window, "PC Closer", widgetToggle, settings, about)
+	titleBar, controls := d.titleBar(d.window, "IMPERK", widgetToggle, settings, about)
 	d.titleControls = controls
 	header := inset(titleBar, 0, 12)
 
@@ -208,21 +208,19 @@ func (d *Desktop) buildIdleView() fyne.CanvasObject {
 }
 
 func (d *Desktop) buildRunningView() fyne.CanvasObject {
-	d.ringGlow = canvas.NewRadialGradient(withAlpha(current.accent, 56), withAlpha(current.accent, 0))
 	d.ringTrack = canvas.NewArc(0, 360, .905, current.track)
 	d.progress = canvas.NewArc(0, 0, .905, current.accent)
 	d.progress.CornerRadius = 4
-	d.timeLabel = textLine("00:00:00", sizeCountdown, current.ink, false)
-	d.timeLabel.TextStyle = fyne.TextStyle{Monospace: true}
+	d.timeLabel = newTabularText("00:00:00", sizeCountdown, current.ink)
 	d.ringCaption = textLine(upper(T("TIME REMAINING")), 10, current.muted, true)
 	ringBounds := canvas.NewRectangle(color.Transparent)
 	ringBounds.SetMinSize(fyne.NewSquareSize(ringSize))
 	ring := container.NewStack(ringBounds, d.ringTrack, d.progress, container.NewCenter(container.New(layout.NewCustomPaddedVBoxLayout(2),
 		container.NewCenter(d.timeLabel), container.NewCenter(d.ringCaption),
 	)))
-	glowBounds := canvas.NewRectangle(color.Transparent)
-	glowBounds.SetMinSize(fyne.NewSize(tileWidth, ringSize))
-	ringArea := container.NewStack(glowBounds, container.NewCenter(container.New(layout.NewGridWrapLayout(fyne.NewSquareSize(176)), d.ringGlow)), container.NewCenter(ring))
+	areaBounds := canvas.NewRectangle(color.Transparent)
+	areaBounds.SetMinSize(fyne.NewSize(tileWidth, ringSize))
+	ringArea := container.NewStack(areaBounds, container.NewCenter(ring))
 
 	d.pillBack = canvas.NewRectangle(color.Transparent)
 	d.pillBack.CornerRadius = 10
@@ -247,10 +245,10 @@ func (d *Desktop) buildRunningView() fyne.CanvasObject {
 }
 
 func (d *Desktop) buildDoneLayer() *fyne.Container {
-	d.doneWash = canvas.NewLinearGradient(withAlpha(doneGray, 0), withAlpha(doneDeep, 0), 315)
+	d.doneWash = canvas.NewRectangle(withAlpha(doneFill, 0))
 	d.doneSpinner = newSpinner(26, withAlpha(white, 230))
 	d.doneText = textLine("", 22, withAlpha(white, 0), true)
-	brand := container.New(layout.NewCustomPaddedHBoxLayout(8), brandLogo(22), container.NewCenter(textLine("PC Closer", sizeCardTitle, white, true)))
+	brand := brandLockup(14, white)
 	center := container.NewCenter(container.New(layout.NewCustomPaddedVBoxLayout(12),
 		container.NewCenter(d.doneSpinner), container.NewCenter(d.doneText)))
 	layer := container.NewStack(d.doneWash, container.NewBorder(inset(container.NewHBox(brand), 10, 16), nil, nil, nil, center))
@@ -263,8 +261,9 @@ func (d *Desktop) configureTray() {
 	if !ok {
 		return
 	}
-	desktopApp.SetSystemTrayMenu(fyne.NewMenu("PC Closer",
-		fyne.NewMenuItem(T("Show PC Closer"), func() {
+	desktopApp.SetSystemTrayIcon(trayIcon())
+	desktopApp.SetSystemTrayMenu(fyne.NewMenu("IMPERK",
+		fyne.NewMenuItem(T("Show IMPERK"), func() {
 			window := d.window
 			if d.compact {
 				window = d.compactWindow
@@ -348,16 +347,13 @@ func secondsLeft(snapshot timer.Snapshot) int {
 	return int(math.Ceil(max(0, snapshot.Remaining).Seconds()))
 }
 
-// warningTone returns the final-seconds color: yellow from 10 to 4 seconds,
-// red from 3 to 0, or false outside the warning.
+// warningTone returns the final-seconds color, or false outside the warning.
+// The brand has no warning hues, so the ring keeps full contrast.
 func warningTone(snapshot timer.Snapshot) (color.NRGBA, bool) {
 	if snapshot.Phase != timer.PhaseWarning {
 		return color.NRGBA{}, false
 	}
-	if secondsLeft(snapshot) <= 3 {
-		return ringRed, true
-	}
-	return warnYellow, true
+	return current.warnText, true
 }
 
 func (d *Desktop) refresh(snapshot timer.Snapshot) {
@@ -408,9 +404,6 @@ func (d *Desktop) updateRunning(snapshot timer.Snapshot, result string, fraction
 	d.progress.EndAngle = 360 * fraction
 	if d.progress.FillColor != color.Color(ringColor) {
 		d.progress.FillColor = ringColor
-		d.ringGlow.StartColor = withAlpha(ringColor, 56)
-		d.ringGlow.EndColor = withAlpha(ringColor, 0)
-		d.ringGlow.Refresh()
 	}
 	d.progress.Refresh()
 
@@ -511,18 +504,17 @@ func (d *Desktop) setCancelledLook(on bool, action timer.Action) {
 		d.cancel.SetText(T("Returning to the main screen…"))
 		d.cancel.inverted = true
 		d.cancel.Disable()
-		for _, text := range []*canvas.Text{d.runningTitle, d.targetLabel, d.timeLabel, d.pillText} {
+		for _, text := range []*canvas.Text{d.runningTitle, d.targetLabel, d.pillText} {
 			text.Color = white
 		}
+		d.timeLabel.Color = white
 		for _, text := range []*canvas.Text{d.statusLabel, d.targetKey, d.ringCaption} {
 			text.Color = withAlpha(white, 205)
 		}
 		d.summaryCard.FillColor, d.summaryCard.StrokeColor = withAlpha(white, 31), withAlpha(white, 64)
-		d.summaryCard.Shadow = canvas.Shadow{}
 		d.pillBack.FillColor = withAlpha(white, 51)
 		d.pillIcon.Resource = assets.Icon(optionFor(action).icon, white)
 		d.progress.FillColor, d.ringTrack.FillColor = white, withAlpha(white, 51)
-		d.ringGlow.Hide()
 	} else {
 		d.cancel.SetText(T("Cancel timer"))
 		d.cancel.inverted = false
@@ -531,11 +523,9 @@ func (d *Desktop) setCancelledLook(on bool, action timer.Action) {
 		d.statusLabel.Color, d.targetKey.Color, d.ringCaption.Color = current.muted, current.muted, current.muted
 		d.pillText.Color = tone
 		d.summaryCard.FillColor, d.summaryCard.StrokeColor = current.panel, current.panelStroke
-		d.summaryCard.Shadow = canvas.Shadow{Color: current.shadow, BlurRadius: 22, Offset: fyne.NewPos(0, 8), Variant: canvas.DropShadow}
 		d.pillBack.FillColor = tinted(tone, 41)
 		d.pillIcon.Resource = assets.Icon(optionFor(action).icon, tone)
 		d.ringTrack.FillColor = current.track
-		d.ringGlow.Show()
 	}
 	for _, control := range d.titleControls {
 		control.light = on
@@ -545,13 +535,14 @@ func (d *Desktop) setCancelledLook(on bool, action timer.Action) {
 	if on {
 		d.titleText.Color = white
 	}
+	d.titleMark.Resource = assets.MicroIcon(d.titleText.Color)
 	for _, object := range []fyne.CanvasObject{d.runningTitle, d.statusLabel, d.targetLabel, d.targetKey, d.timeLabel, d.ringCaption,
-		d.pillText, d.pillBack, d.pillIcon, d.summaryCard, d.progress, d.ringTrack, d.cancel, d.titleText} {
+		d.pillText, d.pillBack, d.pillIcon, d.summaryCard, d.progress, d.ringTrack, d.cancel, d.titleText, d.titleMark} {
 		object.Refresh()
 	}
 }
 
-// showDone fades the window to gray and shows which action is starting.
+// showDone fades the window to Obsidian and shows which action is starting.
 func (d *Desktop) showDone(action timer.Action) {
 	if d.doneLayer.Visible() {
 		return
@@ -562,10 +553,9 @@ func (d *Desktop) showDone(action timer.Action) {
 	d.doneSpinner.Hide()
 	d.doneLayer.Show()
 	d.doneStops = append(d.doneStops, animate(700*time.Millisecond, fyne.AnimationEaseOut, func(progress float32) {
-		d.doneWash.StartColor = withAlpha(doneGray, uint8(float32(doneGray.A)*progress))
-		d.doneWash.EndColor = withAlpha(doneDeep, uint8(float32(doneDeep.A)*progress))
+		d.doneWash.FillColor = withAlpha(doneFill, uint8(255*progress))
 		d.doneWash.Refresh()
-		// The message appears once the gray covers the countdown.
+		// The message appears once the wash covers the countdown.
 		d.doneText.Color = withAlpha(white, uint8(235*revealAfter(progress, .5)))
 		d.doneText.Refresh()
 		if progress >= .5 {

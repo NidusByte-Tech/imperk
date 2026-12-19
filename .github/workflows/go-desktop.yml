@@ -16,7 +16,7 @@ env:
   CGO_ENABLED: '1'
   CGO_CFLAGS: '-O1 -g'
   GOFLAGS: -mod=readonly
-  PC_CLOSER_DRY_RUN: '1'
+  IMPERK_DRY_RUN: '1'
 
 jobs:
   desktop:
@@ -78,13 +78,23 @@ jobs:
           if ("$targetOS-$targetArch" -ne $env:EXPECTED_TARGET) {
             throw "Unexpected Go target: $targetOS-$targetArch"
           }
-          $archive = ./scripts/package-desktop.ps1
+          $archive, $legacy = ./scripts/package-desktop.ps1
           "archive=$archive" >> $env:GITHUB_OUTPUT
+          "legacy=$legacy" >> $env:GITHUB_OUTPUT
       - name: Publish the build artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           path: ${{ steps.package.outputs.archive }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      # The same build under PC Closer's names, for its built-in updater.
+      - name: Publish the legacy-named artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          path: ${{ steps.package.outputs.legacy }}
           archive: false
           retention-days: 30
           if-no-files-found: error

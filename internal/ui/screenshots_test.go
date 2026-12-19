@@ -5,7 +5,7 @@
 //
 //	go test -tags screenshots -run TestScreenshots ./internal/ui
 //
-// Raw captures go to $PC_CLOSER_SHOTS (default: a pc-closer-shots folder in
+// Raw captures go to $IMPERK_SHOTS (default: a imperk-shots folder in
 // the system temp directory).
 package ui
 
@@ -22,7 +22,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
 
-	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/imperk/internal/timer"
 )
 
 const (
@@ -222,9 +222,9 @@ func (sc *scene) tapMode(label string) {
 }
 
 func TestScreenshots(t *testing.T) {
-	dir := os.Getenv("PC_CLOSER_SHOTS")
+	dir := os.Getenv("IMPERK_SHOTS")
 	if dir == "" {
-		dir = filepath.Join(os.TempDir(), "pc-closer-shots")
+		dir = filepath.Join(os.TempDir(), "imperk-shots")
 	}
 	_ = os.RemoveAll(dir)
 	s := &shooter{t: t, dir: dir}

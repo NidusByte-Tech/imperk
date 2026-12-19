@@ -1,6 +1,6 @@
 #include <winver.h>
 
-1 ICON "pc-closer.ico"
+1 ICON "imperk.ico"
 
 1 VERSIONINFO
 FILEVERSION     @MAJOR@,@MINOR@,@PATCH@,0
@@ -15,12 +15,12 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "CompanyName", "Berk Semerci"
-            VALUE "FileDescription", "PC Closer"
+            VALUE "CompanyName", "NidusByte"
+            VALUE "FileDescription", "IMPERK"
             VALUE "FileVersion", "@VERSION@"
-            VALUE "InternalName", "pc-closer"
-            VALUE "OriginalFilename", "PC Closer.exe"
-            VALUE "ProductName", "PC Closer"
+            VALUE "InternalName", "imperk"
+            VALUE "OriginalFilename", "IMPERK.exe"
+            VALUE "ProductName", "IMPERK"
             VALUE "ProductVersion", "@VERSION@"
         END
     END

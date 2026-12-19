@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>PC Closer</string>
+    <string>IMPERK</string>
     <key>CFBundleDisplayName</key>
-    <string>PC Closer</string>
+    <string>IMPERK</string>
     <key>CFBundleIdentifier</key>
-    <string>com.pccloser.timer</string>
+    <string>com.nidusbyte.imperk</string>
     <key>CFBundleExecutable</key>
-    <string>pc-closer</string>
+    <string>imperk</string>
     <key>CFBundleIconFile</key>
     <string>Icon.icns</string>
     <key>CFBundlePackageType</key>
@@ -21,6 +21,6 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>PC Closer uses System Events for the power action you schedule.</string>
+    <string>IMPERK uses System Events for the power action you schedule.</string>
 </dict>
 </plist>

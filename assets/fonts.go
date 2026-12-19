@@ -6,21 +6,20 @@ import (
 	"fyne.io/fyne/v2"
 )
 
-// Allo (https://github.com/joshpuckett/allo) is instanced from the variable
-// font at roundness 40 and optical size 14. Geist Mono keeps countdown digits
-// at a fixed width.
+// The IMPERK typefaces, from Google Fonts: Space Grotesk for the interface
+// and Manrope for countdowns and times.
 
-//go:embed fonts/Allo-Regular.ttf
-var alloRegular []byte
+//go:embed fonts/SpaceGrotesk-Medium.ttf
+var spaceGroteskMedium []byte
 
-//go:embed fonts/Allo-SemiBold.ttf
-var alloSemibold []byte
+//go:embed fonts/SpaceGrotesk-SemiBold.ttf
+var spaceGroteskSemiBold []byte
 
-//go:embed fonts/GeistMono-Medium.ttf
-var geistMono []byte
+//go:embed fonts/Manrope-SemiBold.ttf
+var manropeSemiBold []byte
 
 var (
-	AlloRegular  = fyne.NewStaticResource("Allo-Regular.ttf", alloRegular)
-	AlloSemibold = fyne.NewStaticResource("Allo-SemiBold.ttf", alloSemibold)
-	GeistMono    = fyne.NewStaticResource("GeistMono-Medium.ttf", geistMono)
+	SpaceGroteskMedium   = fyne.NewStaticResource("SpaceGrotesk-Medium.ttf", spaceGroteskMedium)
+	SpaceGroteskSemiBold = fyne.NewStaticResource("SpaceGrotesk-SemiBold.ttf", spaceGroteskSemiBold)
+	ManropeSemiBold      = fyne.NewStaticResource("Manrope-SemiBold.ttf", manropeSemiBold)
 )

@@ -1,16 +1,19 @@
 #!/bin/sh
-# Installs PC Closer for the current user, with its icon and a menu entry.
+# Installs IMPERK for the current user, with its icon and a menu entry.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 bin="$HOME/.local/bin"
-apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/512x512/apps"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+apps="$data/applications"
+icons="$data/icons/hicolor/512x512/apps"
 
 mkdir -p "$bin" "$apps" "$icons"
-install -m 755 "$here/pc-closer" "$bin/pc-closer"
-install -m 644 "$here/pc-closer.png" "$icons/pc-closer.png"
-sed "s|^Exec=.*|Exec=$bin/pc-closer|" "$here/pc-closer.desktop" > "$apps/pc-closer.desktop"
-chmod 644 "$apps/pc-closer.desktop"
+install -m 755 "$here/imperk" "$bin/imperk"
+install -m 644 "$here/imperk.png" "$icons/imperk.png"
+sed "s|^Exec=.*|Exec=$bin/imperk|" "$here/imperk.desktop" > "$apps/imperk.desktop"
+chmod 644 "$apps/imperk.desktop"
+# IMPERK was called PC Closer; remove the old menu entry, icon, and program.
+rm -f "$apps/pc-closer.desktop" "$icons/pc-closer.png" "$bin/pc-closer"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$apps" || true
-command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" || true
-echo "PC Closer is installed. Open it from your applications menu."
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q "$data/icons/hicolor" || true
+echo "IMPERK is installed. Open it from your applications menu."

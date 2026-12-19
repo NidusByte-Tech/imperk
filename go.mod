@@ -1,4 +1,4 @@
-module github.com/berksemerci/pc-closer
+module github.com/berksemerci/imperk
 
 go 1.27.0
 

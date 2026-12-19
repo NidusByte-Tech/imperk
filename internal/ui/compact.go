@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/layout"
 
-	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/imperk/internal/timer"
 )
 
 type compactWidget struct {
@@ -20,22 +20,21 @@ type compactWidget struct {
 	status    *canvas.Text
 	statusRow *fyne.Container
 	left      *windowDragArea
-	digits    *canvas.Text
+	digits    *tabularText
 	dot       *canvas.Circle
 	cancel    *scheduleControl
 	full      *scheduleControl
 	minimize  *scheduleControl
 	close     *scheduleControl
 	progress  *fyne.Container
-	fill      *canvas.LinearGradient
+	fill      *canvas.Rectangle
 	track     *canvas.Rectangle
 	meter     *meterLayout
 
-	// Final-seconds sweep: a transparent-to-solid gradient that fills from
-	// left to right once per second.
+	// Final-seconds sweep: a translucent wash that fills from left to right
+	// once per second.
 	sweep      *fyne.Container
-	sweepFade  *canvas.LinearGradient
-	sweepSolid *canvas.LinearGradient
+	sweepFill  *canvas.Rectangle
 	sweepAt    *sweepLayout
 	sweepStop  func()
 	lastSecond int
@@ -49,9 +48,9 @@ type compactWidget struct {
 	busy      bool // the cancel sequence owns the widget
 	stops     []func()
 
-	// Done: gray wash with a spinner and the action in progress.
+	// Done: an Obsidian wash with a spinner and the action in progress.
 	doneLayer   *fyne.Container
-	doneWash    *canvas.LinearGradient
+	doneWash    *canvas.Rectangle
 	doneText    *canvas.Text
 	doneSpinner *spinner
 	doneStops   []func()
@@ -77,16 +76,16 @@ func (d *Desktop) buildCompact() {
 	if d.widgetView != nil {
 		d.widgetView.stopAll()
 	}
-	window.SetTitle(T("PC Closer · Widget"))
+	window.SetTitle(T("IMPERK · Widget"))
 
 	view := &compactWidget{
 		d:          d,
 		status:     textLine(T("Ready"), sizeWidgetText, current.muted, true),
-		digits:     textLine("00:00:00", sizeWidgetClock, current.ink, false),
+		digits:     newTabularText("00:00:00", sizeWidgetClock, current.ink),
 		dot:        canvas.NewCircle(current.accent),
 		cancel:     newStopControl(T("Cancel timer"), nil),
 		full:       newIconControl("expand", T("Open full view"), d.toggleCompact),
-		fill:       canvas.NewLinearGradient(current.accent, current.accentEnd, 270),
+		fill:       canvas.NewRectangle(current.accent),
 		track:      canvas.NewRectangle(current.track),
 		meter:      &meterLayout{},
 		sweepAt:    &sweepLayout{},
@@ -97,15 +96,13 @@ func (d *Desktop) buildCompact() {
 		lastSecond: -1,
 	}
 	view.cancel.OnTapped = view.cancelTimer
-	view.digits.TextStyle = fyne.TextStyle{Monospace: true}
 	view.cancel.Hide()
 	view.track.CornerRadius = 2
 	view.progress = container.New(view.meter, view.track, view.fill)
 	view.minimize, view.close = d.windowButtons(window)
 
-	view.sweepFade = canvas.NewLinearGradient(color.Transparent, color.Transparent, 270)
-	view.sweepSolid = canvas.NewLinearGradient(color.Transparent, color.Transparent, 270)
-	view.sweep = container.New(view.sweepAt, view.sweepFade, view.sweepSolid)
+	view.sweepFill = canvas.NewRectangle(color.Transparent)
+	view.sweep = container.New(view.sweepAt, view.sweepFill)
 	view.sweep.Hide()
 
 	view.strike.Hide()
@@ -126,7 +123,7 @@ func (d *Desktop) buildCompact() {
 	row := container.NewBorder(nil, nil, view.left, container.NewCenter(buttons), newWindowDragArea(window, view.statusRow))
 	content := container.NewBorder(nil, view.progress, nil, nil, row)
 
-	view.doneWash = canvas.NewLinearGradient(withAlpha(doneGray, 0), withAlpha(doneDeep, 0), 315)
+	view.doneWash = canvas.NewRectangle(withAlpha(doneFill, 0))
 	view.doneSpinner = newSpinner(12, withAlpha(white, 230))
 	view.doneText = textLine("", 12.5, white, true)
 	view.doneLayer = container.NewStack(view.doneWash, container.NewCenter(container.New(layout.NewCustomPaddedHBoxLayout(8),
@@ -163,18 +160,13 @@ func (c *compactWidget) refresh(snapshot timer.Snapshot, digits string, fraction
 	}
 	option := optionFor(snapshot.Action)
 	tone := color.NRGBA(withAlpha(option.tone, 255))
-	status, statusColor, barStart, barEnd := T("Ready"), current.muted, current.accent, current.accentEnd
+	status, statusColor, bar := T("Ready"), current.muted, current.accent
 	digitsColor := current.ink
 	switch snapshot.Phase {
 	case timer.PhaseRunning:
 		status, statusColor = T(option.title), tone
 	case timer.PhaseWarning:
-		status = T("Soon")
-		statusColor, digitsColor = current.warnText, current.warnText
-		barStart, barEnd = warnYellow, warnYellow
-		if secondsLeft(snapshot) <= 3 {
-			statusColor, digitsColor, barStart, barEnd = current.danger, current.danger, ringRed, current.danger
-		}
+		status, statusColor, digitsColor, bar = T("Soon"), current.warnText, current.warnText, current.warnText
 	case timer.PhaseComplete:
 		status, statusColor = T("Started"), current.ink
 	}
@@ -198,9 +190,9 @@ func (c *compactWidget) refresh(snapshot timer.Snapshot, digits string, fraction
 		c.digits.Color = digitsColor
 		c.digits.Refresh()
 	}
-	if c.meter.fraction != fraction || c.fill.StartColor != color.Color(barStart) {
+	if c.meter.fraction != fraction || c.fill.FillColor != color.Color(bar) {
 		c.meter.fraction = fraction
-		c.fill.StartColor, c.fill.EndColor = barStart, barEnd
+		c.fill.FillColor = bar
 		c.fill.Refresh()
 		c.progress.Refresh()
 	}
@@ -212,8 +204,8 @@ func (c *compactWidget) refresh(snapshot timer.Snapshot, digits string, fraction
 	}
 }
 
-// updateSweep restarts the fill each second from 10 to 1: yellow, then red
-// for the last three seconds.
+// updateSweep restarts the wash each second from 10 to 1, stronger for the
+// last three seconds.
 func (c *compactWidget) updateSweep(snapshot timer.Snapshot) {
 	second := secondsLeft(snapshot)
 	if snapshot.Phase != timer.PhaseWarning || second <= 0 || second > 10 {
@@ -229,13 +221,11 @@ func (c *compactWidget) updateSweep(snapshot timer.Snapshot) {
 		return
 	}
 	c.lastSecond = second
-	tone := warnYellow
-	strong, middle := uint8(168), uint8(66)
+	strength := uint8(26)
 	if second <= 3 {
-		tone, strong, middle = color.NRGBA{R: 244, G: 63, B: 94, A: 255}, 184, 72
+		strength = 46
 	}
-	c.sweepFade.StartColor, c.sweepFade.EndColor = withAlpha(tone, 0), withAlpha(tone, middle)
-	c.sweepSolid.StartColor, c.sweepSolid.EndColor = withAlpha(tone, middle), withAlpha(tone, strong)
+	c.sweepFill.FillColor = withAlpha(current.ink, strength)
 	c.sweep.Show()
 	if c.sweepStop != nil {
 		c.sweepStop()
@@ -301,7 +291,7 @@ func (c *compactWidget) cancelTimer() {
 	}))
 }
 
-// setLight draws the widget in white over the red cancel screen.
+// setLight draws the widget in white over the Onyx cancel screen.
 func (c *compactWidget) setLight(on bool) {
 	for _, control := range []*scheduleControl{c.cancel, c.full, c.minimize, c.close} {
 		control.light = on
@@ -310,11 +300,11 @@ func (c *compactWidget) setLight(on bool) {
 	if on {
 		c.status.Color, c.digits.Color = white, withAlpha(white, 140)
 		c.track.FillColor = withAlpha(white, 51)
-		c.fill.StartColor, c.fill.EndColor = white, white
+		c.fill.FillColor = white
 	} else {
 		c.status.Color, c.digits.Color = current.muted, current.ink
 		c.track.FillColor = current.track
-		c.fill.StartColor, c.fill.EndColor = current.accent, current.accentEnd
+		c.fill.FillColor = current.accent
 	}
 	c.status.Refresh()
 	c.digits.Refresh()
@@ -332,10 +322,9 @@ func (c *compactWidget) showDone(action timer.Action) {
 	c.doneSpinner.Hide()
 	c.doneLayer.Show()
 	c.doneStops = append(c.doneStops, animate(700*time.Millisecond, fyne.AnimationEaseOut, func(progress float32) {
-		c.doneWash.StartColor = withAlpha(doneGray, uint8(float32(doneGray.A)*progress))
-		c.doneWash.EndColor = withAlpha(doneDeep, uint8(float32(doneDeep.A)*progress))
+		c.doneWash.FillColor = withAlpha(doneFill, uint8(255*progress))
 		c.doneWash.Refresh()
-		// The message appears once the gray covers the countdown.
+		// The message appears once the wash covers the countdown.
 		c.doneText.Color = withAlpha(white, uint8(235*revealAfter(progress, .5)))
 		c.doneText.Refresh()
 		if progress >= .5 {
@@ -378,12 +367,8 @@ type sweepLayout struct{ progress float32 }
 func (*sweepLayout) MinSize([]fyne.CanvasObject) fyne.Size { return fyne.NewSize(0, 0) }
 
 func (s *sweepLayout) Layout(objects []fyne.CanvasObject, size fyne.Size) {
-	total := size.Width * s.progress
-	fade := total * .16
-	objects[0].Resize(fyne.NewSize(fade, size.Height))
+	objects[0].Resize(fyne.NewSize(size.Width*s.progress, size.Height))
 	objects[0].Move(fyne.NewPos(0, 0))
-	objects[1].Resize(fyne.NewSize(total-fade, size.Height))
-	objects[1].Move(fyne.NewPos(fade, 0))
 }
 
 // strikeLayout draws a line through the text that grows with progress.

@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=PC Closer
+Name=IMPERK
 Comment=Schedule a shutdown, restart, or sleep
 Comment[tr]=Kapatma, yeniden başlatma veya uyku zamanlayın
-Exec=pc-closer
-Icon=pc-closer
+Exec=imperk
+Icon=imperk
 Terminal=false
 Categories=Utility;
-StartupWMClass=pc-closer
+StartupWMClass=imperk

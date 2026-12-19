@@ -1,4 +1,4 @@
-// Package update checks GitHub Releases for a newer PC Closer version and
+// Package update checks GitHub Releases for a newer IMPERK version and
 // installs it. It only contacts the network when the user asks for a check
 // or keeps automatic checks turned on in Settings.
 package update
@@ -17,14 +17,14 @@ import (
 
 const (
 	// LatestReleaseURL is the public GitHub API endpoint for the newest release.
-	LatestReleaseURL = "https://api.github.com/repos/berksemerci/pc-closer/releases/latest"
+	LatestReleaseURL = "https://api.github.com/repos/berksemerci/imperk/releases/latest"
 	// ReleasesPage is where users download new versions. It redirects to the
 	// newest release's page.
-	ReleasesPage = "https://github.com/berksemerci/pc-closer/releases/latest"
+	ReleasesPage = "https://github.com/berksemerci/imperk/releases/latest"
 	// DownloadBase is where release files are published, one folder per tag.
-	DownloadBase = "https://github.com/berksemerci/pc-closer/releases/download/"
+	DownloadBase = "https://github.com/berksemerci/imperk/releases/download/"
 
-	releaseLinkPrefix = "https://github.com/berksemerci/pc-closer/releases/"
+	releaseLinkPrefix = "https://github.com/berksemerci/imperk/releases/"
 	releaseTagPrefix  = releaseLinkPrefix + "tag/"
 	maxResponseBytes  = 1 << 20
 )
@@ -118,7 +118,7 @@ func (c *Checker) latestFromAPI(ctx context.Context) (Release, error) {
 	return Release{Version: version, URL: link}, nil
 }
 
-const userAgent = "pc-closer-update-check"
+const userAgent = "imperk-update-check"
 
 func (c *Checker) client() *http.Client {
 	if c.Client != nil {

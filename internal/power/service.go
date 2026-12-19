@@ -8,13 +8,13 @@ import (
 	"os/exec"
 	"sync/atomic"
 
-	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/imperk/internal/timer"
 )
 
 // dryRunEnvironmentVariable turns native power actions off when set to "1".
-const dryRunEnvironmentVariable = "PC_CLOSER_DRY_RUN"
+const dryRunEnvironmentVariable = "IMPERK_DRY_RUN"
 
-var ErrDisabled = errors.New("Dry-run mode is on (PC_CLOSER_DRY_RUN=1), so the power action was not run.")
+var ErrDisabled = errors.New("Dry-run mode is on (IMPERK_DRY_RUN=1), so the power action was not run.")
 
 type commandRunner interface {
 	Run(context.Context, string, ...string) error
@@ -45,7 +45,7 @@ func New() *Service {
 }
 
 // NewFromEnvironment returns the production service. Native actions are
-// enabled unless PC_CLOSER_DRY_RUN is exactly "1".
+// enabled unless IMPERK_DRY_RUN is exactly "1".
 func NewFromEnvironment() *Service {
 	service := New()
 	service.enabled = os.Getenv(dryRunEnvironmentVariable) != "1"

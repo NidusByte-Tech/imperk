@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer/internal/timer"
+	"github.com/berksemerci/imperk/internal/timer"
 )
 
 func TestActionTilesActivateByPointerAndKeyboard(t *testing.T) {
@@ -69,7 +69,7 @@ func TestViewsFitShorterWindows(t *testing.T) {
 	assertFits("final warning", d.window, fullWidth, fullHeight)
 	assertFits("compact warning", d.compactWindow, compactWidth, compactHeight)
 
-	d.refresh(timer.Snapshot{Phase: timer.PhaseIdle, Error: "Dry-run mode is on (PC_CLOSER_DRY_RUN=1), so the power action was not run."})
+	d.refresh(timer.Snapshot{Phase: timer.PhaseIdle, Error: "Dry-run mode is on (IMPERK_DRY_RUN=1), so the power action was not run."})
 	assertFits("compact error", d.compactWindow, compactWidth, compactHeight)
 }
 
@@ -272,8 +272,8 @@ func TestCompactWidgetShowsProgressAndActionState(t *testing.T) {
 	})
 	d.compactWindow.Content().Resize(fyne.NewSize(compactWidth, compactHeight))
 	if view.digits.Text != "00:00:08" || view.status.Text != "Soon" || !view.cancel.Visible() ||
-		view.meter.fraction != .8 || view.fill.StartColor != color.Color(warnYellow) || view.fill.Size().Width <= 0 ||
-		!view.sweep.Visible() || view.sweepAt.progress != 1 || view.sweepSolid.EndColor != color.Color(withAlpha(warnYellow, 168)) ||
+		view.meter.fraction != .8 || view.fill.FillColor != color.Color(current.warnText) || view.fill.Size().Width <= 0 ||
+		!view.sweep.Visible() || view.sweepAt.progress != 1 || view.sweepFill.FillColor != color.Color(withAlpha(current.ink, 26)) ||
 		view.progress.Position().Y >= compactHeight || app.Driver().AbsolutePositionForObject(view.cancel).X <= 0 {
 		t.Fatalf("widget warning or controls missing: status=%q progress=%v cancel at %v",
 			view.status.Text, view.fill.Size(), app.Driver().AbsolutePositionForObject(view.cancel))
@@ -283,8 +283,8 @@ func TestCompactWidgetShowsProgressAndActionState(t *testing.T) {
 		Action: timer.ActionSleep, Phase: timer.PhaseWarning,
 		Initial: 40 * time.Second, Remaining: 2 * time.Second, Target: target,
 	})
-	if view.status.Color != color.Color(current.danger) || view.sweepSolid.EndColor.(color.NRGBA).R != 244 {
-		t.Fatal("the last three seconds are not red")
+	if view.status.Color != color.Color(current.warnText) || view.sweepFill.FillColor != color.Color(withAlpha(current.ink, 46)) {
+		t.Fatal("the last three seconds are not stronger")
 	}
 
 	d.refresh(timer.Snapshot{Phase: timer.PhaseIdle})

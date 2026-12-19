@@ -12,10 +12,10 @@ import (
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/pc-closer/internal/clockfmt"
-	"github.com/berksemerci/pc-closer/internal/power"
-	"github.com/berksemerci/pc-closer/internal/update"
-	"github.com/berksemerci/pc-closer/packaging"
+	"github.com/berksemerci/imperk/internal/clockfmt"
+	"github.com/berksemerci/imperk/internal/power"
+	"github.com/berksemerci/imperk/internal/update"
+	"github.com/berksemerci/imperk/packaging"
 )
 
 const settingsWidth = 470
@@ -362,7 +362,6 @@ func (d *Desktop) updateButton() fyne.CanvasObject {
 		return installing
 	}
 	check := newGhostButton(T("Check now"), "refresh", func() { d.checkForUpdates(false) })
-	check.danger = false
 	if d.updates.status == updateChecking || d.services.Updates == nil {
 		check.Disable()
 	}
@@ -408,9 +407,9 @@ func (d *Desktop) checkForUpdates(quiet bool) {
 			case update.Newer(release.Version, current):
 				if quiet && notified != release.Version {
 					notified = release.Version
-					message := Tf("PC Closer %s is available. Open Settings to install it.", release.Version)
+					message := Tf("IMPERK %s is available. Open Settings to install it.", release.Version)
 					if d.services.Installer == nil {
-						message = Tf("PC Closer %s is available. Open Settings to download it.", release.Version)
+						message = Tf("IMPERK %s is available. Open Settings to download it.", release.Version)
 					}
 					d.app.SendNotification(fyne.NewNotification(T("Update available"), message))
 				}

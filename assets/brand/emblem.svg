@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 908 798" width="908" height="798">
+  <path d="M360,288 L197,449 L360,611 L360,525 L284,450 L360,373 Z" fill="#0D0D0D" fill-rule="evenodd"/>
+  <path d="M515,257 L515,341 L623,449 L547,525 L547,611 L709,450 L709,448 Z" fill="#0D0D0D" fill-rule="evenodd"/>
+  <path d="M641,219 L599,261 L788,448 L788,450 L608,629 L651,671 L874,449 L652,228 Z" fill="#0D0D0D" fill-rule="evenodd"/>
+  <path d="M265,219 L33,449 L255,671 L257,671 L299,629 L119,450 L119,448 L307,261 Z" fill="#0D0D0D" fill-rule="evenodd"/>
+  <path d="M453,33 L303,181 L345,223 L347,223 L422,149 L423,150 L423,388 L361,449 L423,511 L423,640 L421,642 L361,642 L361,703 L299,704 L299,764 L607,765 L608,704 L547,704 L546,642 L486,642 L484,640 L484,511 L546,449 L484,388 L484,150 L485,149 L561,224 L604,181 Z" fill="#0D0D0D" fill-rule="evenodd"/>
+</svg>
