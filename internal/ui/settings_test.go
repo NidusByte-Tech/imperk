@@ -258,15 +258,16 @@ func TestFailedInstallOffersTheDownloadPage(t *testing.T) {
 	if d.updates.status != updateInstallFailed || d.closing {
 		t.Fatalf("status = %v, closing = %v", d.updates.status, d.closing)
 	}
-	var link *widget.Hyperlink
-	walkContents(d.settingsWindow.Content(), func(object fyne.CanvasObject) {
-		if item, ok := object.(*widget.Hyperlink); ok {
-			link = item
-		}
+	// Settings is rebuilt on the main thread once the status changes.
+	waitOnMain(t, func() bool {
+		var link *widget.Hyperlink
+		walkContents(d.settingsWindow.Content(), func(object fyne.CanvasObject) {
+			if item, ok := object.(*widget.Hyperlink); ok {
+				link = item
+			}
+		})
+		return link != nil && link.URL.String() == update.ReleasesPage
 	})
-	if link == nil || link.URL.String() != update.ReleasesPage {
-		t.Fatal("a failed install must link to the download page")
-	}
 }
 
 func TestQuietCheckNotifiesOncePerVersion(t *testing.T) {

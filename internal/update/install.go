@@ -157,7 +157,7 @@ func (i *Installer) target(goos string) (string, error) {
 	executable := i.Executable
 	if executable == "" {
 		var err error
-		if executable, err = os.Executable(); err != nil {
+		if executable, err = currentExecutable(); err != nil {
 			return "", ErrUnsupported
 		}
 	}
