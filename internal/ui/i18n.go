@@ -71,9 +71,9 @@ var turkish = map[string]string{
 	"Settings":                             "Ayarlar",
 	"Minimize to system tray":              "Sistem tepsisine küçült",
 	"Quit and cancel any scheduled action": "Çık ve zamanlanmış işlemi iptal et",
-	"Show IMPERK":                          "IMPERK'i göster",
+	"Show Imperk":                          "Imperk'i göster",
 	"Quit":                                 "Çık",
-	"IMPERK · Widget":                      "IMPERK · Widget",
+	"Imperk · Widget":                      "Imperk · Widget",
 
 	// Actions
 	"Power action":            "Güç işlemi",
@@ -121,7 +121,7 @@ var turkish = map[string]string{
 	"Open full view": "Tam görünümü aç",
 
 	// About
-	"About IMPERK": "IMPERK Hakkında",
+	"About Imperk": "Imperk Hakkında",
 	"Close About":  "Hakkında penceresini kapat",
 	"Version %s · Developed by Berk Semerci":                                    "Sürüm %s · Geliştiren: Berk Semerci",
 	"Schedule a shutdown, restart, or sleep. Follow it in the compact widget.":  "Kapatma, yeniden başlatma veya uyku zamanlayın. Widget'tan takip edin.",
@@ -185,12 +185,12 @@ var turkish = map[string]string{
 	"Downloading version %s…":       "%s sürümü indiriliyor…",
 	"Could not install the update.": "Güncelleme yüklenemedi.",
 	"Version %s is ready. Cancel the timer to install it.": "%s sürümü hazır. Yüklemek için zamanlayıcıyı iptal edin.",
-	"IMPERK %s is available. Open Settings to install it.": "IMPERK %s yayımlandı. Yüklemek için Ayarlar'ı açın.",
+	"Imperk %s is available. Open Settings to install it.": "Imperk %s yayımlandı. Yüklemek için Ayarlar'ı açın.",
 	"Power":                         "Güç",
 	"Force close open apps":         "Açık uygulamaları zorla kapat",
 	"Not available on this system.": "Bu sistemde kullanılamaz.",
 	"Update available":              "Güncelleme var",
-	"IMPERK %s is available. Open Settings to download it.":                                                              "IMPERK %s yayımlandı. İndirmek için Ayarlar'ı açın.",
+	"Imperk %s is available. Open Settings to download it.":                                                              "Imperk %s yayımlandı. İndirmek için Ayarlar'ı açın.",
 	"On shutdown or restart, apps that are still running are closed without waiting. Unsaved work in them will be lost.": "Kapatma veya yeniden başlatmada çalışan uygulamalar beklenmeden kapatılır. Kaydedilmemiş çalışmalar kaybolur.",
 
 	// Errors from the timer and power services

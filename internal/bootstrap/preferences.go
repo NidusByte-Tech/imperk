@@ -31,7 +31,7 @@ func fyneConfigRoot() (string, error) {
 
 // migratePreferences copies the settings saved under the legacy ID, once,
 // so an update from PC Closer keeps the theme, language, and other choices.
-// It does nothing when IMPERK already has settings or there are none to copy.
+// It does nothing when Imperk already has settings or there are none to copy.
 func migratePreferences(root string) error {
 	target := filepath.Join(root, AppID, "preferences.json")
 	if _, err := os.Stat(target); err == nil || !errors.Is(err, fs.ErrNotExist) {

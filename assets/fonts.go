@@ -6,7 +6,7 @@ import (
 	"fyne.io/fyne/v2"
 )
 
-// The IMPERK typefaces, from Google Fonts: Space Grotesk for the interface
+// The Imperk typefaces, from Google Fonts: Space Grotesk for the interface
 // and Manrope for countdowns and times.
 
 //go:embed fonts/SpaceGrotesk-Medium.ttf

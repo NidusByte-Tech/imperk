@@ -1,4 +1,4 @@
-// Package update checks GitHub Releases for a newer IMPERK version and
+// Package update checks GitHub Releases for a newer Imperk version and
 // installs it. It only contacts the network when the user asks for a check
 // or keeps automatic checks turned on in Settings.
 package update

@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>IMPERK</string>
+    <string>Imperk</string>
     <key>CFBundleDisplayName</key>
-    <string>IMPERK</string>
+    <string>Imperk</string>
     <key>CFBundleIdentifier</key>
     <string>com.nidusbyte.imperk</string>
     <key>CFBundleExecutable</key>
@@ -21,6 +21,6 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>IMPERK uses System Events for the power action you schedule.</string>
+    <string>Imperk uses System Events for the power action you schedule.</string>
 </dict>
 </plist>

@@ -76,7 +76,7 @@ func (d *Desktop) buildCompact() {
 	if d.widgetView != nil {
 		d.widgetView.stopAll()
 	}
-	window.SetTitle(T("IMPERK · Widget"))
+	window.SetTitle(T("Imperk · Widget"))
 
 	view := &compactWidget{
 		d:          d,

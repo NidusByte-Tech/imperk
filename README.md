@@ -2,14 +2,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/readme-banner-dark.png">
-  <img src="docs/brand/readme-banner-light.png" alt="IMPERK by NidusByte" width="860">
+  <img src="docs/brand/readme-banner-light.png" alt="Imperk By NidusByte" width="860">
 </picture>
 
-# IMPERK
+# Imperk
 
 **Power. Time. Control.**
 
-Schedule a shutdown, restart, or sleep, then forget about it. A small, native desktop timer for Windows, Linux, and macOS, written in Go. IMPERK is a NidusByte brand.
+Schedule a shutdown, restart, or sleep, then forget about it. A small, native desktop timer for Windows, Linux, and macOS, written in Go. Imperk is a NidusByte brand.
 
 [![Go desktop builds](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/berksemerci/imperk/actions/workflows/go-desktop.yml)
 [![Latest release](https://img.shields.io/github/v/release/berksemerci/imperk?label=release&color=0d0d0d)](https://github.com/berksemerci/imperk/releases/latest)
@@ -23,7 +23,7 @@ Schedule a shutdown, restart, or sleep, then forget about it. A small, native de
 
 <br>
 
-<img src="docs/screenshots/hero.png" alt="IMPERK in the light theme with the dark countdown and the compact widget" width="860">
+<img src="docs/screenshots/hero.png" alt="Imperk in the light theme with the dark countdown and the compact widget" width="860">
 
 </div>
 
@@ -31,10 +31,10 @@ Schedule a shutdown, restart, or sleep, then forget about it. A small, native de
 
 ## About
 
-IMPERK turns your computer off, restarts it, or puts it to sleep when you choose. Pick an action, set a delay or a clock time, and watch the countdown in a clean window or a slim always-on-top widget. Minimize it to the system tray and it keeps working in the background.
+Imperk turns your computer off, restarts it, or puts it to sleep when you choose. Pick an action, set a delay or a clock time, and watch the countdown in a clean window or a slim always-on-top widget. Minimize it to the system tray and it keeps working in the background.
 
 > [!NOTE]
-> **IMPERK, first released as PC Closer, is my first application developed with Go.** It began as a Tauri app (Rust, React, and TypeScript) and was rewritten in Go, with [Fyne](https://fyne.io/) for the interface and the [Codnect](https://github.com/codnect) ecosystem for the application runtime, scheduling, and logging.
+> **Imperk, first released as PC Closer, is my first application developed with Go.** It began as a Tauri app (Rust, React, and TypeScript) and was rewritten in Go, with [Fyne](https://fyne.io/) for the interface and the [Codnect](https://github.com/codnect) ecosystem for the application runtime, scheduling, and logging.
 
 ## See it in action
 
@@ -80,7 +80,7 @@ IMPERK turns your computer off, restarts it, or puts it to sleep when you choose
 
 **Personal**
 
-- Light and dark themes in the IMPERK monochrome palette: Obsidian, Onyx, Silver, and white, with no gradients or shadows. Light is the default.
+- Light and dark themes in the Imperk monochrome palette: Obsidian, Onyx, Silver, and white, with no gradients or shadows. Light is the default.
 - Space Grotesk for the interface and Manrope for the countdown, with every digit in a fixed-width cell so the time never shifts.
 - English and Turkish, including dates and messages.
 - 12- or 24-hour clock: follows your system, or choose one.
@@ -91,7 +91,7 @@ IMPERK turns your computer off, restarts it, or puts it to sleep when you choose
 - Only fixed, allowlisted system commands run. Closing the app cancels any pending action.
 - A dry-run mode lets you try everything without touching your computer.
 - The only network access is the update check, which you can turn off. No HTTP listener.
-- Native builds for Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel, each with the IMPERK icon. The tray icon follows a light or dark taskbar.
+- Native builds for Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel, each with the Imperk icon. The tray icon follows a light or dark taskbar.
 
 ## Screenshots
 
@@ -152,7 +152,7 @@ IMPERK turns your computer off, restarts it, or puts it to sleep when you choose
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/light-about.png" alt="About window with the IMPERK logo, BY NIDUSBYTE, and credits" width="60%">
+  <img src="docs/screenshots/light-about.png" alt="About window with the Imperk logo, By NidusByte, and credits" width="60%">
 </p>
 
 ## Download
@@ -161,12 +161,12 @@ Get the latest version from [**GitHub Releases**](https://github.com/berksemerci
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `IMPERK-v2.0.0-windows-x64.zip` | Open `IMPERK.exe` |
-| Linux x64 | `IMPERK-v2.0.0-linux-x64.tar.gz` | Run `./install.sh` to add IMPERK to your applications menu, or run `./imperk` |
-| macOS Apple Silicon (M1 and later) | `IMPERK-v2.0.0-macos-apple-silicon.tar.gz` | Open `IMPERK.app` |
-| macOS Intel | `IMPERK-v2.0.0-macos-intel.tar.gz` | Open `IMPERK.app` |
+| Windows x64 | `Imperk-v2.0.0-windows-x64.zip` | Open `Imperk.exe` |
+| Linux x64 | `Imperk-v2.0.0-linux-x64.tar.gz` | Run `./install.sh` to add Imperk to your applications menu, or run `./imperk` |
+| macOS Apple Silicon (M1 and later) | `Imperk-v2.0.0-macos-apple-silicon.tar.gz` | Open `Imperk.app` |
+| macOS Intel | `Imperk-v2.0.0-macos-intel.tar.gz` | Open `Imperk.app` |
 
-Releases up to 1.2.0 were published as PC Closer, with `PC-Closer-v…` archives. From 2.0.0 on, each release also carries `PC-Closer-v…` archives with the same build, so PC Closer 1.2.0 can update itself to IMPERK from Settings. To download IMPERK yourself, pick an `IMPERK-v…` archive.
+Releases up to 1.2.0 were published as PC Closer, with `PC-Closer-v…` archives. From 2.0.0 on, each release also carries `PC-Closer-v…` archives with the same build, so PC Closer 1.2.0 can update itself to Imperk from Settings. To download Imperk yourself, pick an `Imperk-v…` archive.
 
 - **Linux** builds target Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed. `install.sh` installs for your user only: the program in `~/.local/bin`, plus the icon and menu entry. It also removes the menu entry of an earlier PC Closer install.
 - **macOS** builds are ad-hoc signed and not notarized, so Gatekeeper may block the first launch. Right-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.
@@ -185,9 +185,9 @@ Open **Settings** from the title bar. Changes apply at once, keep a running time
 | Updates | **Check now** or **Install**, and *Check automatically* | On |
 | Force close open apps | On or off | Off |
 
-**Updates.** IMPERK looks for a new version when it opens and once a day while it runs; turn off *Check automatically* to stop this, and use **Check now** at any time. It reads the latest version from GitHub Releases and tells you once when a newer one is out. Nothing is downloaded until you click **Install**: IMPERK then downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, replaces itself (the whole `IMPERK.app` on macOS), and restarts. Installing waits while a timer runs. A copy updated from PC Closer keeps its file name, such as `PC Closer.exe`; only the program inside changes. If IMPERK cannot write to its folder, for example under Program Files, Settings links to the download page instead.
+**Updates.** Imperk looks for a new version when it opens and once a day while it runs; turn off *Check automatically* to stop this, and use **Check now** at any time. It reads the latest version from GitHub Releases and tells you once when a newer one is out. Nothing is downloaded until you click **Install**: Imperk then downloads the package for your system, checks it against the release's `SHA256SUMS.txt`, replaces itself (the whole `Imperk.app` on macOS), and restarts. Installing waits while a timer runs. A copy updated from PC Closer keeps its file name, such as `PC Closer.exe`; only the program inside changes. If Imperk cannot write to its folder, for example under Program Files, Settings links to the download page instead.
 
-**Force close open apps.** Apps can normally delay a shutdown or restart, for example to ask you to save a document. With this on, IMPERK closes them without waiting, and unsaved work in them is lost. Sleep is not affected.
+**Force close open apps.** Apps can normally delay a shutdown or restart, for example to ask you to save a document. With this on, Imperk closes them without waiting, and unsaved work in them is lost. Sleep is not affected.
 
 | Platform | Force close |
 | --- | --- |
@@ -195,16 +195,16 @@ Open **Settings** from the title bar. Changes apply at once, keep a running time
 | Linux | Adds `-i` to `systemctl`, ignoring inhibitor locks held by apps |
 | macOS | Not available: macOS always lets apps ask to save, and forcing past that needs administrator rights |
 
-**Where things are saved.** Settings and logs stay in your user profile, not next to the program. The log file rolls over at 1 MB and the three most recent old logs are kept, so the folder stays small. On first launch IMPERK copies the settings PC Closer saved, so an update keeps your choices.
+**Where things are saved.** Settings and logs stay in your user profile, not next to the program. The log file rolls over at 1 MB and the three most recent old logs are kept, so the folder stays small. On first launch Imperk copies the settings PC Closer saved, so an update keeps your choices.
 
 | | Windows | macOS | Linux |
 | --- | --- | --- | --- |
 | Settings | `%APPDATA%\fyne\com.nidusbyte.imperk` | `~/Library/Preferences/fyne/com.nidusbyte.imperk` | `~/.config/fyne/com.nidusbyte.imperk` |
-| Logs | `%LOCALAPPDATA%\IMPERK\logs` | `~/Library/Logs/IMPERK` | `~/.local/state/imperk/logs` |
+| Logs | `%LOCALAPPDATA%\Imperk\logs` | `~/Library/Logs/Imperk` | `~/.local/state/imperk/logs` |
 
 ## Power actions
 
-When the countdown reaches zero, IMPERK runs the selected action right away. Each action maps to a fixed, allowlisted command, and your operating system's permissions still apply.
+When the countdown reaches zero, Imperk runs the selected action right away. Each action maps to a fixed, allowlisted command, and your operating system's permissions still apply.
 
 | Action | Windows | Linux | macOS |
 | --- | --- | --- | --- |
@@ -216,7 +216,7 @@ To try the app without touching your computer, start it in **dry-run mode**. Tim
 
 ```powershell
 # Windows (PowerShell)
-$env:IMPERK_DRY_RUN = "1"; & ".\IMPERK.exe"
+$env:IMPERK_DRY_RUN = "1"; & ".\Imperk.exe"
 ```
 
 ```sh
@@ -224,7 +224,7 @@ $env:IMPERK_DRY_RUN = "1"; & ".\IMPERK.exe"
 IMPERK_DRY_RUN=1 ./imperk
 
 # macOS
-IMPERK_DRY_RUN=1 IMPERK.app/Contents/MacOS/imperk
+IMPERK_DRY_RUN=1 Imperk.app/Contents/MacOS/imperk
 ```
 
 > [!IMPORTANT]
@@ -253,10 +253,10 @@ go build -o dist-go/ ./cmd/imperk         # build a binary into dist-go/
 For a Windows executable that opens without a console window:
 
 ```powershell
-go build -ldflags=-H=windowsgui -o dist-go/IMPERK.exe ./cmd/imperk
+go build -ldflags=-H=windowsgui -o dist-go/Imperk.exe ./cmd/imperk
 ```
 
-To build a release archive, run `pwsh -File scripts/package-desktop.ps1` on the target OS. It writes the `IMPERK-v…` archive and the legacy `PC-Closer-v…` one, and also needs `objdump` and `windres` on Windows, `tar` and `ldd` on Linux, or `tar` and the Xcode command-line tools on macOS.
+To build a release archive, run `pwsh -File scripts/package-desktop.ps1` on the target OS. It writes the `Imperk-v…` archive and the legacy `PC-Closer-v…` one, and also needs `objdump` and `windres` on Windows, `tar` and `ldd` on Linux, or `tar` and the Xcode command-line tools on macOS.
 
 **Tests**
 
@@ -271,7 +271,7 @@ Tests use fake power services and never shut down the machine. CI runs them and 
 
 **Icons and screenshots**
 
-- The icons in `packaging/icons` and the marks in `assets/brand` come from the IMPERK brand asset pack. After changing the icon or `packaging/VERSION`, run `scripts/windows-resource.ps1` to update the icon and version linked into the Windows executable.
+- The icons in `packaging/icons` and the marks in `assets/brand` come from the Imperk brand asset pack. After changing the icon or `packaging/VERSION`, run `scripts/windows-resource.ps1` to update the icon and version linked into the Windows executable.
 - The README images are generated from the app itself. This renders every screen and animation and writes the finished images, GIFs included, to `docs/screenshots`:
 
   ```sh
@@ -291,12 +291,12 @@ internal/clockfmt      Reads whether the system uses a 12- or 24-hour clock
 internal/logging       Logy-backed logger that writes rotating log files to the user's log folder
 internal/ui            Fyne views, widget, time fields, Settings, About, themes, effects, translations
 packaging              Version number, icons, and per-platform packaging files
-assets                 IMPERK marks, line icons, and the embedded Space Grotesk and Manrope fonts
+assets                 Imperk marks, line icons, and the embedded Space Grotesk and Manrope fonts
 third_party            Patched copy of a dependency, used through go.mod (see third_party/README.md)
 scripts                Release packaging and the Windows icon resource
 ```
 
-IMPERK is written in Go. The only other code is platform glue: PowerShell scripts for packaging and the Windows resource, and a shell script that installs the Linux build.
+Imperk is written in Go. The only other code is platform glue: PowerShell scripts for packaging and the Windows resource, and a shell script that installs the Linux build.
 
 1. **Procyon** starts the application and registers a singleton runner. Its blocking `Run` method owns the Fyne main loop, and `Dispose` cancels everything cleanly on exit.
 2. The **timer engine** holds one immutable scheduled action with an absolute deadline. Each schedule gets a new generation, so stale callbacks are rejected and an action runs at most once.
@@ -306,9 +306,9 @@ IMPERK is written in Go. The only other code is platform glue: PowerShell script
 
 ## Acknowledgements
 
-IMPERK would not exist in its current form without the open-source work of [**@codnect**](https://github.com/codnect). Huge thanks to the Codnect team and contributors for a clean, well-designed Go ecosystem. It made my first Go application a genuinely enjoyable experience.
+Imperk would not exist in its current form without the open-source work of [**@codnect**](https://github.com/codnect). Huge thanks to the Codnect team and contributors for a clean, well-designed Go ecosystem. It made my first Go application a genuinely enjoyable experience.
 
-| Component | Role in IMPERK | License |
+| Component | Role in Imperk | License |
 | --- | --- | --- |
 | [**Procyon**](https://github.com/codnect/procyon) by [@codnect](https://github.com/codnect) (`go.codnect.io/procyon`) | Application framework: component registration, lifecycle, and clean shutdown | Apache 2.0 |
 | [**Chrono**](https://github.com/codnect/chrono) by [@codnect](https://github.com/codnect) (`codnect.io/chrono`) | Task scheduler for the one-shot power action deadline | MIT |
@@ -328,7 +328,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
-| **2.0.0** | PC Closer is now **IMPERK**, a NidusByte brand. New monochrome design from the brand guidelines: Obsidian, Onyx, Silver, and white with no gradients or shadows, the IMPERK emblem and wordmark, Space Grotesk and Manrope, fixed-width countdown digits, and a tray icon that follows the taskbar theme. The repository is now `berksemerci/imperk`. Settings carry over from PC Closer, and PC Closer 1.2.0 can update itself to IMPERK. |
+| **2.0.0** | PC Closer is now **Imperk**, a NidusByte brand. New monochrome design from the brand guidelines: Obsidian, Onyx, Silver, and white with no gradients or shadows, the Imperk emblem and wordmark, Space Grotesk and Manrope, fixed-width countdown digits, and a tray icon that follows the taskbar theme. The repository is now `berksemerci/imperk`. Settings carry over from PC Closer, and PC Closer 1.2.0 can update itself to Imperk. |
 | **1.2.0** | Updates install from Settings: the package is downloaded, checked against its SHA-256 sum, and the app restarts into it. Update checks are on by default, run daily while the app is open, and no longer hit GitHub's API limit. The mouse wheel steps the time fields, the digits roll to each new value, and the delay's hours stop at 23. PC Closer no longer leaves an empty `logy.log` in the folder it starts from. |
 | **1.1.9** | The widget opens at the top centre of the screen and can be dragged from anywhere but its buttons; the full view returns to the centre. Windows can now be moved on macOS and Linux too. Settings and About no longer leave empty space at the bottom. |
 | **1.1.8** | Moves to the rewritten Logy (`go.codnect.io/logy`): log files now rotate at 1 MB and keep three backups. Requires Go 1.27 to build. No visible changes in the app. |
@@ -338,7 +338,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 ## Support
 
-If IMPERK is useful to you, you can support it on [**Buy Me a Coffee**](https://buymeacoffee.com/berksemerci). Bug reports and ideas are welcome in [Issues](https://github.com/berksemerci/imperk/issues).
+If Imperk is useful to you, you can support it on [**Buy Me a Coffee**](https://buymeacoffee.com/berksemerci). Bug reports and ideas are welcome in [Issues](https://github.com/berksemerci/imperk/issues).
 
 ## License
 
@@ -346,5 +346,5 @@ No project license has been published yet, so all rights are reserved by the aut
 
 <div align="center">
 <br>
-<sub>IMPERK by NidusByte · Made with Go by <a href="https://github.com/berksemerci">Berk Semerci</a> · Powered by <a href="https://github.com/codnect">Codnect</a> and <a href="https://fyne.io/">Fyne</a></sub>
+<sub>Imperk By NidusByte · Made with Go by <a href="https://github.com/berksemerci">Berk Semerci</a> · Powered by <a href="https://github.com/codnect">Codnect</a> and <a href="https://fyne.io/">Fyne</a></sub>
 </div>

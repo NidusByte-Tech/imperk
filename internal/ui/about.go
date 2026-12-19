@@ -9,7 +9,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-const aboutWidth, aboutHeight = 520, 410
+const aboutWidth, aboutHeight = 520, 418
 
 func (d *Desktop) showAbout() {
 	if d.aboutWindow != nil {
@@ -17,7 +17,7 @@ func (d *Desktop) showAbout() {
 		d.aboutWindow.RequestFocus()
 		return
 	}
-	window := createWindow(d.app, T("About IMPERK"))
+	window := createWindow(d.app, T("About Imperk"))
 	d.aboutWindow = window
 	window.SetPadded(false)
 	window.SetFixedSize(true)
@@ -29,7 +29,7 @@ func (d *Desktop) showAbout() {
 	note := func(text string) fyne.CanvasObject { return textLine(text, 12, current.muted, false) }
 	heading := container.NewBorder(nil, nil, nil, container.NewCenter(brandMark(44, current.ink)),
 		container.New(layout.NewCustomPaddedVBoxLayout(5),
-			container.NewHBox(brandWordmark(18, current.ink)),
+			textLine(brandName, sizeSection, current.ink, true),
 			textLine(brandAttribution, 10, attributionColor(), true),
 			note(brandMotto+"  ·  "+Tf("Version %s · Developed by Berk Semerci", d.services.Version)),
 		))

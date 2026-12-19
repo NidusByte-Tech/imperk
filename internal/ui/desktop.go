@@ -103,7 +103,7 @@ type Desktop struct {
 }
 
 func New(app fyne.App, engine *timer.Engine) *Desktop {
-	window := createWindow(app, "IMPERK")
+	window := createWindow(app, "Imperk")
 	window.Resize(fyne.NewSize(fullWidth, fullHeight))
 	window.SetFixedSize(true)
 	window.CenterOnScreen()
@@ -148,7 +148,7 @@ func (d *Desktop) build() {
 	widgetToggle := newToolbarControl(T("Widget"), "widget", d.toggleCompact)
 	settings := newToolbarControl(T("Settings"), "gear", d.showSettings)
 	about := newToolbarControl(T("About"), "info", d.showAbout)
-	titleBar, controls := d.titleBar(d.window, "IMPERK", widgetToggle, settings, about)
+	titleBar, controls := d.titleBar(d.window, "Imperk", widgetToggle, settings, about)
 	d.titleControls = controls
 	header := inset(titleBar, 0, 12)
 
@@ -248,7 +248,7 @@ func (d *Desktop) buildDoneLayer() *fyne.Container {
 	d.doneWash = canvas.NewRectangle(withAlpha(doneFill, 0))
 	d.doneSpinner = newSpinner(26, withAlpha(white, 230))
 	d.doneText = textLine("", 22, withAlpha(white, 0), true)
-	brand := brandLockup(14, white)
+	brand := brandLockup(sizeCardTitle, white)
 	center := container.NewCenter(container.New(layout.NewCustomPaddedVBoxLayout(12),
 		container.NewCenter(d.doneSpinner), container.NewCenter(d.doneText)))
 	layer := container.NewStack(d.doneWash, container.NewBorder(inset(container.NewHBox(brand), 10, 16), nil, nil, nil, center))
@@ -262,8 +262,8 @@ func (d *Desktop) configureTray() {
 		return
 	}
 	desktopApp.SetSystemTrayIcon(trayIcon())
-	desktopApp.SetSystemTrayMenu(fyne.NewMenu("IMPERK",
-		fyne.NewMenuItem(T("Show IMPERK"), func() {
+	desktopApp.SetSystemTrayMenu(fyne.NewMenu("Imperk",
+		fyne.NewMenuItem(T("Show Imperk"), func() {
 			window := d.window
 			if d.compact {
 				window = d.compactWindow

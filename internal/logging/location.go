@@ -15,22 +15,22 @@ const FileName = "imperk.log"
 // Dir returns the per-user folder for log files, so logs stay in place when
 // the program is moved:
 //
-//	Windows: %LOCALAPPDATA%\IMPERK\logs
-//	macOS:   ~/Library/Logs/IMPERK
+//	Windows: %LOCALAPPDATA%\Imperk\logs
+//	macOS:   ~/Library/Logs/Imperk
 //	Linux:   $XDG_STATE_HOME/imperk/logs (default ~/.local/state/imperk/logs)
 func Dir() (string, error) {
 	home, homeErr := os.UserHomeDir()
 	switch runtime.GOOS {
 	case "windows":
 		if base := os.Getenv("LOCALAPPDATA"); base != "" {
-			return filepath.Join(base, "IMPERK", "logs"), nil
+			return filepath.Join(base, "Imperk", "logs"), nil
 		}
 		if cache, err := os.UserCacheDir(); err == nil {
-			return filepath.Join(cache, "IMPERK", "logs"), nil
+			return filepath.Join(cache, "Imperk", "logs"), nil
 		}
 	case "darwin":
 		if homeErr == nil {
-			return filepath.Join(home, "Library", "Logs", "IMPERK"), nil
+			return filepath.Join(home, "Library", "Logs", "Imperk"), nil
 		}
 	default:
 		if state := os.Getenv("XDG_STATE_HOME"); state != "" {

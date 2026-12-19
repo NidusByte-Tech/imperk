@@ -63,7 +63,7 @@ func (h *FileHandler) OnConfigure(config Config) error {
 
 	discarded := false
 
-	// IMPERK patch: create the log file only when file logging is on.
+	// Imperk patch: create the log file only when file logging is on.
 	// Upstream v1.0.2 created logy.log in the working directory at startup
 	// even with file logging off.
 	if !underTest && config.File.Enabled {

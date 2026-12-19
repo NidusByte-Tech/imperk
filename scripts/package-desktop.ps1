@@ -33,7 +33,7 @@ try {
     }
     $platform = $platformNames["$targetOS-$targetArch"]
     if (-not $platform) { throw "Unsupported desktop platform: $targetOS-$targetArch" }
-    $packageName = "IMPERK-v$version-$platform"
+    $packageName = "Imperk-v$version-$platform"
     # PC Closer 1.2.0 and earlier look for these names when they update
     # themselves, so each release also carries the app under them.
     $legacyName = "PC-Closer-v$version-$platform"
@@ -50,7 +50,7 @@ try {
         $payload = (New-Item -ItemType Directory -Path (Join-Path $stage.FullName $packageName)).FullName
         switch ($targetOS) {
             'windows' {
-                $binary = Join-Path $payload 'IMPERK.exe'
+                $binary = Join-Path $payload 'Imperk.exe'
                 & (Join-Path $PSScriptRoot 'windows-resource.ps1') | Out-Null
                 go build -trimpath -ldflags '-H=windowsgui -linkmode=external -extldflags=-static' -o $binary ./cmd/imperk
                 $peHeaders = objdump -p $binary | Out-String
@@ -59,7 +59,7 @@ try {
                     throw 'The Windows binary must be a GUI executable without external MinGW runtime DLLs.'
                 }
                 if ($peHeaders -notmatch '\.rsrc') { throw 'The Windows binary has no icon resource.' }
-                $instructions = 'Extract the ZIP and open IMPERK.exe.'
+                $instructions = 'Extract the ZIP and open Imperk.exe.'
             }
             'linux' {
                 $binary = Join-Path $payload 'imperk'
@@ -68,10 +68,10 @@ try {
                 if ($linked -match 'not found') { throw "Unresolved libraries:`n$linked" }
                 Copy-Item -LiteralPath 'packaging/icons/imperk.png', 'packaging/linux/imperk.desktop', 'packaging/linux/install.sh' -Destination $payload
                 chmod 755 (Join-Path $payload 'install.sh')
-                $instructions = 'Extract the archive and run ./install.sh to add IMPERK with its icon to your applications menu, or run ./imperk directly from a graphical desktop. This build targets Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed.'
+                $instructions = 'Extract the archive and run ./install.sh to add Imperk with its icon to your applications menu, or run ./imperk directly from a graphical desktop. This build targets Ubuntu 24.04 and compatible distributions with the desktop graphics libraries installed.'
             }
             'darwin' {
-                $bundle = Join-Path $payload 'IMPERK.app'
+                $bundle = Join-Path $payload 'Imperk.app'
                 $contents = Join-Path $bundle 'Contents'
                 $macOS = (New-Item -ItemType Directory -Path (Join-Path $contents 'MacOS') -Force).FullName
                 $resources = (New-Item -ItemType Directory -Path (Join-Path $contents 'Resources')).FullName
@@ -83,7 +83,7 @@ try {
                 plutil -lint (Join-Path $contents 'Info.plist') | Out-Host
                 codesign --force --sign - $bundle
                 codesign --verify --strict $bundle
-                $instructions = 'Extract the archive and open IMPERK.app. This CI build has an ad-hoc signature and is not notarized. Gatekeeper may block it when downloaded.'
+                $instructions = 'Extract the archive and open Imperk.app. This CI build has an ad-hoc signature and is not notarized. Gatekeeper may block it when downloaded.'
             }
             default { throw "Unsupported desktop platform: $targetOS" }
         }
@@ -100,7 +100,7 @@ try {
         }
 
         @(
-            "IMPERK $version - $platform by NidusByte"
+            "Imperk $version - $platform By NidusByte"
             $instructions
             'The timer runs the selected power action when it reaches zero. Set IMPERK_DRY_RUN=1 to test without running it.'
             'Settings and logs are stored in your user profile, so moving the program keeps them.'
@@ -118,7 +118,7 @@ try {
         # PC Closer.app. Renaming the bundle folder keeps its signature.
         $legacy = Join-Path $stage.FullName $legacyName
         Copy-Item -LiteralPath $payload -Destination $legacy -Recurse
-        $legacyFiles = @{ 'windows' = @('IMPERK.exe', 'PC Closer.exe'); 'linux' = @('imperk', 'pc-closer'); 'darwin' = @('IMPERK.app', 'PC Closer.app') }
+        $legacyFiles = @{ 'windows' = @('Imperk.exe', 'PC Closer.exe'); 'linux' = @('imperk', 'pc-closer'); 'darwin' = @('Imperk.app', 'PC Closer.app') }
         $from, $to = $legacyFiles[$targetOS]
         Rename-Item -LiteralPath (Join-Path $legacy $from) -NewName $to
         if ($targetOS -eq 'windows') {

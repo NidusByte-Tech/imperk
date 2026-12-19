@@ -33,7 +33,7 @@ const (
 	themeLight = "light"
 )
 
-// The IMPERK palette. The brand is strictly monochrome: every color in the
+// The Imperk palette. The brand is strictly monochrome: every color in the
 // app is one of these four, sometimes translucent. Hierarchy comes from
 // contrast, never from hue, gradients, glows, or shadows.
 var (
@@ -212,7 +212,7 @@ func textLine(value string, size float32, shade color.Color, bold bool) *canvas.
 	return text
 }
 
-// brandMark is the IMPERK emblem in a color, as a square image.
+// brandMark is the Imperk emblem in a color, as a square image.
 func brandMark(size float32, shade color.Color) *canvas.Image {
 	resource := assets.Emblem(shade)
 	if size < 28 { // the brand's minimum for the full emblem
@@ -224,18 +224,13 @@ func brandMark(size float32, shade color.Color) *canvas.Image {
 	return mark
 }
 
-// brandWordmark is the IMPERK lettering at a height, in a color.
-func brandWordmark(height float32, shade color.Color) *canvas.Image {
-	mark := canvas.NewImageFromResource(assets.Wordmark(shade))
-	mark.FillMode = canvas.ImageFillContain
-	mark.SetMinSize(fyne.NewSize(height*732/130, height)) // the wordmark's aspect ratio
-	return mark
-}
+// brandName is the app name, written "Imperk".
+const brandName = "Imperk"
 
-// brandLockup is the horizontal logo: the emblem beside the wordmark.
-func brandLockup(height float32, shade color.Color) fyne.CanvasObject {
-	return container.New(layout.NewCustomPaddedHBoxLayout(height*.45),
-		container.NewCenter(brandMark(height*1.55, shade)), container.NewCenter(brandWordmark(height*.62, shade)))
+// brandLockup is the emblem beside the name, at a text size and in a color.
+func brandLockup(size float32, shade color.Color) fyne.CanvasObject {
+	return container.New(layout.NewCustomPaddedHBoxLayout(8),
+		container.NewCenter(brandMark(size*1.5, shade)), container.NewCenter(textLine(brandName, size, shade, true)))
 }
 
 // glassPanel is a flat card with a hairline border.
@@ -252,10 +247,10 @@ func background() fyne.CanvasObject {
 	return canvas.NewRectangle(current.background)
 }
 
-// IMPERK is a NidusByte brand. The attribution and the motto are not
+// Imperk is a NidusByte brand. The attribution and the motto are not
 // translated.
 const (
-	brandAttribution = "BY NIDUSBYTE"
+	brandAttribution = "By NidusByte"
 	brandMotto       = "Power. Time. Control."
 )
 

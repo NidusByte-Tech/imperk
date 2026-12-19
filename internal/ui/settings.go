@@ -407,9 +407,9 @@ func (d *Desktop) checkForUpdates(quiet bool) {
 			case update.Newer(release.Version, current):
 				if quiet && notified != release.Version {
 					notified = release.Version
-					message := Tf("IMPERK %s is available. Open Settings to install it.", release.Version)
+					message := Tf("Imperk %s is available. Open Settings to install it.", release.Version)
 					if d.services.Installer == nil {
-						message = Tf("IMPERK %s is available. Open Settings to download it.", release.Version)
+						message = Tf("Imperk %s is available. Open Settings to download it.", release.Version)
 					}
 					d.app.SendNotification(fyne.NewNotification(T("Update available"), message))
 				}

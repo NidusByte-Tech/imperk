@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=IMPERK
+Name=Imperk
 Comment=Schedule a shutdown, restart, or sleep
 Comment[tr]=Kapatma, yeniden başlatma veya uyku zamanlayın
 Exec=imperk

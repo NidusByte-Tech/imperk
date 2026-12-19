@@ -86,7 +86,7 @@ func newWindowTitle(window fyne.Window, title string) *windowDragArea {
 	return area
 }
 
-// newWindowTitleText is the title bar heading: the IMPERK mark and a title.
+// newWindowTitleText is the title bar heading: the Imperk mark and a title.
 // It returns both so the caller can recolor them over an overlay.
 func newWindowTitleText(window fyne.Window, title string) (*windowDragArea, *canvas.Text, *canvas.Image) {
 	text := textLine(title, sizeCardTitle, current.ink, true)

@@ -16,11 +16,11 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "NidusByte"
-            VALUE "FileDescription", "IMPERK"
+            VALUE "FileDescription", "Imperk"
             VALUE "FileVersion", "@VERSION@"
             VALUE "InternalName", "imperk"
-            VALUE "OriginalFilename", "IMPERK.exe"
-            VALUE "ProductName", "IMPERK"
+            VALUE "OriginalFilename", "Imperk.exe"
+            VALUE "ProductName", "Imperk"
             VALUE "ProductVersion", "@VERSION@"
         END
     END

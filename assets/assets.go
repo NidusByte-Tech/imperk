@@ -10,7 +10,7 @@ import (
 	"fyne.io/fyne/v2/theme"
 )
 
-// The IMPERK marks come from the brand asset pack. The SVGs are drawn in
+// The Imperk marks come from the brand asset pack. The SVGs are drawn in
 // Obsidian (#0D0D0D) and recolored for the active theme.
 
 //go:embed brand/app-icon.png
@@ -21,9 +21,6 @@ var emblem string
 
 //go:embed brand/micro-icon.svg
 var microIcon string
-
-//go:embed brand/wordmark.svg
-var wordmark string
 
 // AppIcon is the app icon: the emblem on an Obsidian tile.
 var AppIcon = fyne.NewStaticResource("imperk.png", appIcon)
@@ -42,9 +39,6 @@ func MicroIcon(shade color.Color) fyne.Resource {
 func TemplateMicroIcon() fyne.Resource {
 	return theme.NewThemedResource(fyne.NewStaticResource("imperk-micro-icon.svg", []byte(microIcon)))
 }
-
-// Wordmark is the IMPERK lettering.
-func Wordmark(shade color.Color) fyne.Resource { return recolor("imperk-wordmark", wordmark, shade) }
 
 func recolor(name, svg string, shade color.Color) fyne.Resource {
 	r, g, b, _ := shade.RGBA()

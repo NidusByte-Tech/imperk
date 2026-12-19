@@ -74,12 +74,12 @@ func releaseServer(t *testing.T, asset string, archive []byte, sum string) *http
 
 func TestInstallReplacesTheWindowsProgram(t *testing.T) {
 	dir := t.TempDir()
-	executable := filepath.Join(dir, "IMPERK.exe")
+	executable := filepath.Join(dir, "Imperk.exe")
 	os.WriteFile(executable, []byte("old"), 0o755)
 	asset := AssetName("2.0.0", "windows", "amd64")
 	archive := zipArchive(t, map[string]string{
-		`IMPERK-v2.0.0-windows-x64\IMPERK.exe`: "new", // written by an older PowerShell
-		"IMPERK-v2.0.0-windows-x64/README.txt": "readme",
+		`Imperk-v2.0.0-windows-x64\Imperk.exe`: "new", // written by an older PowerShell
+		"Imperk-v2.0.0-windows-x64/README.txt": "readme",
 	})
 	server := releaseServer(t, asset, archive, "")
 	installer := &Installer{Client: server.Client(), Base: server.URL, Executable: executable, GOOS: "windows", GOARCH: "amd64"}
@@ -93,7 +93,7 @@ func TestInstallReplacesTheWindowsProgram(t *testing.T) {
 		t.Fatalf("the replaced program was not kept until the next start: %q", got)
 	}
 	installer.CleanUp()
-	assertOnly(t, dir, "IMPERK.exe")
+	assertOnly(t, dir, "Imperk.exe")
 }
 
 func TestInstallReplacesTheLinuxProgram(t *testing.T) {
@@ -102,9 +102,9 @@ func TestInstallReplacesTheLinuxProgram(t *testing.T) {
 	os.WriteFile(executable, []byte("old"), 0o755)
 	asset := AssetName("2.0.0", "linux", "amd64")
 	archive := tarArchive(t, map[string]string{
-		"IMPERK-v2.0.0-linux-x64/":           "",
-		"IMPERK-v2.0.0-linux-x64/imperk":     "new",
-		"IMPERK-v2.0.0-linux-x64/install.sh": "#!/bin/sh",
+		"Imperk-v2.0.0-linux-x64/":           "",
+		"Imperk-v2.0.0-linux-x64/imperk":     "new",
+		"Imperk-v2.0.0-linux-x64/install.sh": "#!/bin/sh",
 	})
 	server := releaseServer(t, asset, archive, "")
 	installer := &Installer{Client: server.Client(), Base: server.URL, Executable: executable, GOOS: "linux", GOARCH: "amd64"}
@@ -120,19 +120,19 @@ func TestInstallReplacesTheLinuxProgram(t *testing.T) {
 
 func TestInstallReplacesTheMacBundle(t *testing.T) {
 	dir := t.TempDir()
-	bundle := filepath.Join(dir, "IMPERK.app")
+	bundle := filepath.Join(dir, "Imperk.app")
 	executable := filepath.Join(bundle, "Contents", "MacOS", "imperk")
 	os.MkdirAll(filepath.Dir(executable), 0o755)
 	os.WriteFile(executable, []byte("old"), 0o755)
 	os.WriteFile(filepath.Join(bundle, "Contents", "stale.txt"), []byte("gone"), 0o644)
 	asset := AssetName("2.0.0", "darwin", "arm64")
-	pkg := "IMPERK-v2.0.0-macos-apple-silicon/"
+	pkg := "Imperk-v2.0.0-macos-apple-silicon/"
 	archive := tarArchive(t, map[string]string{
 		pkg:                                      "",
-		pkg + "IMPERK.app/":                      "",
-		pkg + "IMPERK.app/Contents/":             "",
-		pkg + "IMPERK.app/Contents/Info.plist":   "plist",
-		pkg + "IMPERK.app/Contents/MacOS/imperk": "new",
+		pkg + "Imperk.app/":                      "",
+		pkg + "Imperk.app/Contents/":             "",
+		pkg + "Imperk.app/Contents/Info.plist":   "plist",
+		pkg + "Imperk.app/Contents/MacOS/imperk": "new",
 		pkg + "README.txt":                       "readme",
 	})
 	server := releaseServer(t, asset, archive, "")
@@ -150,15 +150,15 @@ func TestInstallReplacesTheMacBundle(t *testing.T) {
 		t.Fatal("the old bundle's files were kept")
 	}
 	installer.CleanUp()
-	assertOnly(t, dir, "IMPERK.app")
+	assertOnly(t, dir, "Imperk.app")
 }
 
 func TestInstallRejectsAMismatchedDownload(t *testing.T) {
 	dir := t.TempDir()
-	executable := filepath.Join(dir, "IMPERK.exe")
+	executable := filepath.Join(dir, "Imperk.exe")
 	os.WriteFile(executable, []byte("old"), 0o755)
 	asset := AssetName("2.0.0", "windows", "amd64")
-	archive := zipArchive(t, map[string]string{"IMPERK-v2.0.0-windows-x64/IMPERK.exe": "tampered"})
+	archive := zipArchive(t, map[string]string{"Imperk-v2.0.0-windows-x64/Imperk.exe": "tampered"})
 	server := releaseServer(t, asset, archive, strings.Repeat("ab", 32))
 	installer := &Installer{Client: server.Client(), Base: server.URL, Executable: executable, GOOS: "windows", GOARCH: "amd64"}
 	if _, err := installer.Install(context.Background(), "2.0.0"); err == nil || !strings.Contains(err.Error(), "SHA-256") {
@@ -167,7 +167,7 @@ func TestInstallRejectsAMismatchedDownload(t *testing.T) {
 	if got, _ := os.ReadFile(executable); string(got) != "old" {
 		t.Fatalf("program = %q", got)
 	}
-	assertOnly(t, dir, "IMPERK.exe")
+	assertOnly(t, dir, "Imperk.exe")
 }
 
 func TestInstallRejectsUnsafePaths(t *testing.T) {
@@ -175,12 +175,12 @@ func TestInstallRejectsUnsafePaths(t *testing.T) {
 	executable := filepath.Join(dir, "imperk")
 	os.WriteFile(executable, []byte("old"), 0o755)
 	asset := AssetName("2.0.0", "darwin", "amd64")
-	bundle := filepath.Join(dir, "IMPERK.app")
+	bundle := filepath.Join(dir, "Imperk.app")
 	executable = filepath.Join(bundle, "Contents", "MacOS", "imperk")
 	os.MkdirAll(filepath.Dir(executable), 0o755)
 	os.WriteFile(executable, []byte("old"), 0o755)
 	archive := tarArchive(t, map[string]string{
-		"IMPERK-v2.0.0-macos-intel/IMPERK.app/../../escape": "bad",
+		"Imperk-v2.0.0-macos-intel/Imperk.app/../../escape": "bad",
 	})
 	server := releaseServer(t, asset, archive, "")
 	installer := &Installer{Client: server.Client(), Base: server.URL, Executable: executable, GOOS: "darwin", GOARCH: "amd64"}
