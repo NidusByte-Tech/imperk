@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead? Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Choose Sleep and At a clock time
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Imperk version
+      description: Shown in Settings → Updates.
+      placeholder: 2.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: System version
+      placeholder: Windows 11 25H2, macOS 26, Ubuntu 24.04 with GNOME on Wayland…
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: The README says where the log is saved. Remove anything private, such as your user name in paths.
+      render: text

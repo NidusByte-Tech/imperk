@@ -88,6 +88,7 @@ try {
             default { throw "Unsupported desktop platform: $targetOS" }
         }
 
+        Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $payload 'LICENSE.txt')
         $licenses = Join-Path $payload 'licenses'
         Copy-LicenseFiles (go env GOROOT) (Join-Path $licenses 'go')
         $fontLicenses = (New-Item -ItemType Directory -Path (Join-Path $licenses 'fonts') -Force).FullName
@@ -104,6 +105,8 @@ try {
             $instructions
             'The timer runs the selected power action when it reaches zero. Set IMPERK_DRY_RUN=1 to test without running it.'
             'Settings and logs are stored in your user profile, so moving the program keeps them.'
+            'Imperk is free software under the GNU GPL version 3, without any warranty. See LICENSE.txt.'
+            "Source code of this version: https://github.com/NidusByte-Tech/imperk/tree/v$version"
             'Third-party licenses are included in the licenses directory.'
         ) | Set-Content -LiteralPath (Join-Path $payload 'README.txt')
 

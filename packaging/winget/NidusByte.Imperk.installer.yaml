@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: NidusByte.Imperk
+PackageVersion: 2.0.1
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: Imperk-v2.0.1-windows-x64\Imperk.exe
+  PortableCommandAlias: imperk
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/NidusByte-Tech/imperk/releases/download/v2.0.1/Imperk-v2.0.1-windows-x64.zip
+  InstallerSha256: 4A85B8AB64393E320119F03AC798317C6EB96408BAEFB5B2B6FB05EDC379398D
+ManifestType: installer
+ManifestVersion: 1.6.0

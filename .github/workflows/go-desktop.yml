@@ -98,3 +98,66 @@ jobs:
           archive: false
           retention-days: 30
           if-no-files-found: error
+
+  # Publishes the archives of a version tag. The packages above were built by
+  # this same run.
+  release:
+    name: Publish the release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check the tag, version, and release notes
+        run: |
+          version=$(tr -d '[:space:]' < packaging/VERSION)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match packaging/VERSION ($version)."
+            exit 1
+          fi
+          if [ "$(head -n 1 packaging/RELEASE_NOTES.md | tr -d '\r')" != "## Imperk $TAG" ]; then
+            echo "::error::packaging/RELEASE_NOTES.md must start with '## Imperk $TAG'."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Collect the archives
+        run: |
+          mkdir release && cd release
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | "\(.id) \(.name)"' > ../artifacts.txt
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name"
+          done < ../artifacts.txt
+          for platform in windows-x64.zip linux-x64.tar.gz macos-intel.tar.gz macos-apple-silicon.tar.gz; do
+            for name in Imperk PC-Closer; do
+              file="$name-$TAG-$platform"
+              case $file in
+                *.zip) unzip -tq "$file" ;;
+                *) tar -tzf "$file" > /dev/null ;;
+              esac
+              sha256sum "$file" >> SHA256SUMS.txt
+            done
+          done
+          cat SHA256SUMS.txt
+      - name: Create the GitHub release
+        run: |
+          gh release create "$TAG" --verify-tag --latest --title "Imperk $TAG" \
+            --notes-file packaging/RELEASE_NOTES.md \
+            release/Imperk-"$TAG"-* release/PC-Closer-"$TAG"-* release/SHA256SUMS.txt
+      - name: Update the Homebrew cask and winget manifests
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          scripts/package-manifests.sh "$VERSION" release/SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Casks packaging/winget
+          git diff --cached --quiet || git commit -m "chore: point packages at $TAG"
+          git push origin main
