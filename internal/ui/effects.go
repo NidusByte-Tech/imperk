@@ -12,7 +12,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/imperk/assets"
+	"github.com/NidusByte-Tech/imperk/assets"
 )
 
 // animationsEnabled reports whether transitions should play. Tests and the

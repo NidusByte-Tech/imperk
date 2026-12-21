@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"codnect.io/chrono"
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 // Chrono adapts Codnect Chrono's one-shot scheduler to the timer engine.

@@ -17,14 +17,14 @@ import (
 
 const (
 	// LatestReleaseURL is the public GitHub API endpoint for the newest release.
-	LatestReleaseURL = "https://api.github.com/repos/berksemerci/imperk/releases/latest"
+	LatestReleaseURL = "https://api.github.com/repos/NidusByte-Tech/imperk/releases/latest"
 	// ReleasesPage is where users download new versions. It redirects to the
 	// newest release's page.
-	ReleasesPage = "https://github.com/berksemerci/imperk/releases/latest"
+	ReleasesPage = "https://github.com/NidusByte-Tech/imperk/releases/latest"
 	// DownloadBase is where release files are published, one folder per tag.
-	DownloadBase = "https://github.com/berksemerci/imperk/releases/download/"
+	DownloadBase = "https://github.com/NidusByte-Tech/imperk/releases/download/"
 
-	releaseLinkPrefix = "https://github.com/berksemerci/imperk/releases/"
+	releaseLinkPrefix = "https://github.com/NidusByte-Tech/imperk/releases/"
 	releaseTagPrefix  = releaseLinkPrefix + "tag/"
 	maxResponseBytes  = 1 << 20
 )

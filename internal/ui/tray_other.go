@@ -5,7 +5,7 @@ package ui
 import (
 	"fyne.io/fyne/v2"
 
-	"github.com/berksemerci/imperk/assets"
+	"github.com/NidusByte-Tech/imperk/assets"
 )
 
 // trayIcon is white: Linux panels are dark on most desktops.

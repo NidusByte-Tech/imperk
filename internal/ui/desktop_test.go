@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 func TestActionTilesActivateByPointerAndKeyboard(t *testing.T) {

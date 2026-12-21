@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"sync/atomic"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 // dryRunEnvironmentVariable turns native power actions off when set to "1".
@@ -20,9 +20,15 @@ type commandRunner interface {
 	Run(context.Context, string, ...string) error
 }
 
+// nativeCalls holds the actions made through a system API, not a program.
+var nativeCalls = map[string]func() error{}
+
 type execRunner struct{}
 
 func (execRunner) Run(ctx context.Context, name string, args ...string) error {
+	if call := nativeCalls[name]; call != nil {
+		return call()
+	}
 	return exec.CommandContext(ctx, name, args...).Run()
 }
 

@@ -22,7 +22,8 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/packaging"
 )
 
 const (
@@ -183,7 +184,9 @@ func newScene(t *testing.T, theme, lang string) *scene {
 	clock := &shotClock{now: time.Date(2026, time.December, 1, 20, 30, 0, 0, time.Local)}
 	engine := timer.NewEngine(clock, shotScheduler{}, nil)
 	d := New(app, engine)
-	d.services.Version = "1.1.7"
+	d.services.Version = packaging.Version()
+	d.services.StartsAtLogin = func() bool { return true }
+	d.services.SetStartAtLogin = func(bool) error { return nil }
 	return &scene{app: app, d: d, engine: engine, clock: clock, motion: motion}
 }
 
@@ -362,6 +365,17 @@ func TestScreenshots(t *testing.T) {
 	d.showSettings()
 	sc.motion.advance(time.Second)
 	s.still(d.settingsWindow, settingsWidth, d.settingsWindow.Content().MinSize().Height, "dark-settings")
+	sc.close()
+
+	// A repeating schedule.
+	sc = newScene(t, themeLight, languageEnglish)
+	sc.tapMode("At a clock time")
+	sc.tapMode("Every day")
+	sc.motion.advance(time.Second)
+	test.Tap(sc.d.startButton)
+	sc.tickEngine(40 * time.Minute)
+	sc.motion.advance(2 * time.Second)
+	s.still(sc.d.window, fullWidth, fullHeight, "light-repeat")
 	sc.close()
 
 	// Turkish, and the 12-hour clock.

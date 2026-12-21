@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 type runnerCall struct {

@@ -4,7 +4,7 @@ import (
 	"fyne.io/fyne/v2"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/berksemerci/imperk/assets"
+	"github.com/NidusByte-Tech/imperk/assets"
 )
 
 // trayIcon follows the taskbar, which has its own light or dark setting

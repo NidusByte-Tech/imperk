@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/imperk/assets"
+	"github.com/NidusByte-Tech/imperk/assets"
 )
 
 const modeTrackRadius, modeTrackInset = 12, 3
@@ -25,6 +25,7 @@ const (
 	kindIcon                       // icon-only title bar button
 	kindRound                      // round −/+ stepper button
 	kindStop                       // widget stop: red circle with a filled square
+	kindChip                       // small filled text button
 )
 
 // scheduleControl keeps feedback inside a fixed shape instead of using
@@ -70,6 +71,12 @@ func newIconControl(icon, accessibleName string, action func()) *scheduleControl
 func newRoundControl(icon, accessibleName string, action func()) *scheduleControl {
 	control := newIconControl(icon, accessibleName, action)
 	control.kind = kindRound
+	return control
+}
+
+func newChipControl(label, accessibleName string, action func()) *scheduleControl {
+	control := newScheduleControl(label, accessibleName, false, action)
+	control.kind = kindChip
 	return control
 }
 
@@ -190,6 +197,11 @@ func (c *scheduleControl) CreateRenderer() fyne.WidgetRenderer {
 		back.SetMinSize(fyne.NewSquareSize(24))
 		icon = iconImage(c.iconName, current.danger, 10)
 		face = icon
+	case kindChip:
+		back.CornerRadius = 9
+		back.SetMinSize(fyne.NewSize(0, 26))
+		label.TextSize = sizeCaption
+		face = inset(label, 0, 7)
 	default:
 		back.CornerRadius = 8
 		back.SetMinSize(fyne.NewSize(25, 28))
@@ -225,7 +237,7 @@ func (r *scheduleControlRenderer) Refresh() {
 		if c.selected {
 			foreground = current.ink
 		}
-	case kindRound:
+	case kindRound, kindChip:
 		r.back.FillColor = current.hover
 		if c.hovered {
 			foreground = current.ink

@@ -9,7 +9,7 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/theme"
 
-	"github.com/berksemerci/imperk/assets"
+	"github.com/NidusByte-Tech/imperk/assets"
 )
 
 const (

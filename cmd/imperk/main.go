@@ -8,7 +8,7 @@ import (
 	"go.codnect.io/procyon/component"
 	procyonruntime "go.codnect.io/procyon/runtime"
 
-	"github.com/berksemerci/imperk/internal/bootstrap"
+	"github.com/NidusByte-Tech/imperk/internal/bootstrap"
 )
 
 func init() {

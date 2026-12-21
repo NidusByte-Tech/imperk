@@ -11,7 +11,7 @@ import (
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/layout"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 type compactWidget struct {
@@ -23,6 +23,7 @@ type compactWidget struct {
 	digits    *tabularText
 	dot       *canvas.Circle
 	cancel    *scheduleControl
+	snooze    *scheduleControl
 	full      *scheduleControl
 	minimize  *scheduleControl
 	close     *scheduleControl
@@ -84,6 +85,7 @@ func (d *Desktop) buildCompact() {
 		digits:     newTabularText("00:00:00", sizeWidgetClock, current.ink),
 		dot:        canvas.NewCircle(current.accent),
 		cancel:     newStopControl(T("Cancel timer"), nil),
+		snooze:     newChipControl("+10", T("Snooze 10 minutes"), d.snooze),
 		full:       newIconControl("expand", T("Open full view"), d.toggleCompact),
 		fill:       canvas.NewRectangle(current.accent),
 		track:      canvas.NewRectangle(current.track),
@@ -97,6 +99,7 @@ func (d *Desktop) buildCompact() {
 	}
 	view.cancel.OnTapped = view.cancelTimer
 	view.cancel.Hide()
+	view.snooze.Hide()
 	view.track.CornerRadius = 2
 	view.progress = container.New(view.meter, view.track, view.fill)
 	view.minimize, view.close = d.windowButtons(window)
@@ -110,10 +113,13 @@ func (d *Desktop) buildCompact() {
 	view.digitsBox = container.New(view.collapse, digitsWithStrike)
 	dotBox := container.New(&dotLayout{}, view.dot)
 
-	// Keep the buttons in place whether or not Cancel is visible.
+	// Keep the buttons in place whether or not Snooze and Cancel are visible.
+	snoozeSpace := canvas.NewRectangle(color.Transparent)
+	snoozeSpace.SetMinSize(view.snooze.MinSize())
 	cancelSpace := canvas.NewRectangle(color.Transparent)
 	cancelSpace.SetMinSize(view.cancel.MinSize())
 	buttons := container.New(layout.NewCustomPaddedHBoxLayout(2),
+		container.NewCenter(container.NewStack(snoozeSpace, view.snooze)),
 		container.NewCenter(container.NewStack(cancelSpace, view.cancel)), view.full, view.minimize, view.close)
 	view.left = newWindowDragArea(window, container.New(layout.NewCustomPaddedHBoxLayout(8),
 		container.NewCenter(view.digitsBox), container.NewCenter(dotBox)))
@@ -171,13 +177,15 @@ func (c *compactWidget) refresh(snapshot timer.Snapshot, digits string, fraction
 		status, statusColor = T("Started"), current.ink
 	}
 	active := snapshot.Active() || snapshot.Phase == timer.PhaseComplete
-	if snapshot.Error != "" {
+	if snapshot.Error != "" && !active {
 		status, statusColor = T("Unavailable"), current.danger
 	}
 	if active {
 		c.cancel.Show()
+		c.snooze.Show()
 	} else {
 		c.cancel.Hide()
+		c.snooze.Hide()
 	}
 	c.dot.Hidden = !active
 	c.dot.FillColor = statusColor
@@ -239,12 +247,13 @@ func (c *compactWidget) updateSweep(snapshot timer.Snapshot) {
 // cancelTimer cancels at once, then plays the widget's cancel sequence.
 func (c *compactWidget) cancelTimer() {
 	action := c.action
-	snapshot := c.d.engine.Cancel()
+	snapshot := c.d.stopTimer()
 	if c.busy || action == "" || !animationsEnabled() {
 		c.d.refresh(snapshot)
 		return
 	}
 	c.busy = true
+	c.snooze.Hide()
 	if c.sweepStop != nil {
 		c.sweepStop()
 		c.sweepStop = nil

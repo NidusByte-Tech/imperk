@@ -10,10 +10,10 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
-const tileWidth, tileHeight = 212, 56
+const tileWidth, tileHeight = 212, 65
 
 type actionOption struct {
 	action timer.Action

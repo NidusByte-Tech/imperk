@@ -5,7 +5,7 @@ package power
 import (
 	"fmt"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 // ForceCloseSupported reports whether force can close apps that block a

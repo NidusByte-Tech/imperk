@@ -25,6 +25,7 @@ var iconPaths = map[string]string{
 	"expand":   `<path d="M15 4h5v5M20 4l-7 7M9 20H4v-5"/>`,
 	"refresh":  `<path d="M20 11A8 8 0 0 0 4.5 8.5M4 4v5h5M4 13a8 8 0 0 0 15.5 2.5M20 20v-5h-5"/>`,
 	"download": `<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>`,
+	"skip":     `<path d="M6 5l9 7-9 7zM19 5v14"/>`,
 	"check":    `<path d="M5 12l5 5L20 7"/>`,
 }
 

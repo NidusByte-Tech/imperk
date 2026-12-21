@@ -99,6 +99,29 @@ var turkish = map[string]string{
 	"Runs around":                       "Tahmini zaman",
 	"Choose a delay greater than zero.": "Sıfırdan büyük bir süre seçin.",
 
+	"15 min":    "15 dk",
+	"30 min":    "30 dk",
+	"1 h":       "1 sa",
+	"2 h":       "2 sa",
+	"Once":      "Bir kez",
+	"Every day": "Her gün",
+	"Weekdays":  "Hafta içi",
+
+	// Snooze, repeat, and warnings
+	"+10 min":                   "+10 dk",
+	"Snooze 10 minutes":         "10 dakika ertele",
+	"Skip this run":             "Bu seferi atla",
+	"Repeats every day.":        "Her gün tekrarlanır.",
+	"Repeats Monday to Friday.": "Pazartesiden cumaya tekrarlanır.",
+	"%s in %d minutes":          "%s: %d dakika kaldı",
+	"%s in 1 minute":            "%s: 1 dakika kaldı",
+	"Save your work. Open Imperk to snooze or cancel.":               "Çalışmanızı kaydedin. Ertelemek veya iptal etmek için Imperk'i açın.",
+	"The scheduled action did not run":                               "Zamanlanan işlem çalışmadı",
+	"Start with the computer":                                        "Bilgisayarla birlikte aç",
+	"Opens in the system tray, so repeating schedules keep working.": "Sistem tepsisinde açılır; tekrarlayan zamanlamalar çalışmaya devam eder.",
+	"Warn before it runs":                                            "İşlemden önce uyar",
+	"Notifies you 5 minutes and 1 minute before.":                    "5 dakika ve 1 dakika kala bildirim gönderir.",
+
 	// Countdown
 	"Timer scheduled":       "Zamanlayıcı kuruldu",
 	"TIME REMAINING":        "KALAN SÜRE",
@@ -129,9 +152,9 @@ var turkish = map[string]string{
 	"Codnect on GitHub":                                                         "GitHub'da Codnect",
 	"Procyon runs the app, Chrono schedules actions, and Logy handles logging.": "Procyon uygulamayı çalıştırır, Chrono işlemleri zamanlar, Logy kayıt tutar.",
 	"Licenses": "Lisanslar",
-	"Project license: none published. Fyne: BSD 3-Clause.": "Proje lisansı: yayımlanmadı. Fyne: BSD 3-Clause.",
-	"Procyon and Logy: Apache 2.0. Chrono: MIT.":           "Procyon ve Logy: Apache 2.0. Chrono: MIT.",
-	"Support on Buy Me a Coffee":                           "Buy Me a Coffee ile destek olun",
+	"Imperk: GNU GPL 3.0. Fyne: BSD 3-Clause.":   "Imperk: GNU GPL 3.0. Fyne: BSD 3-Clause.",
+	"Procyon and Logy: Apache 2.0. Chrono: MIT.": "Procyon ve Logy: Apache 2.0. Chrono: MIT.",
+	"Support on Buy Me a Coffee":                 "Buy Me a Coffee ile destek olun",
 
 	// Redesign
 	"Shut down (noun)":                      "Kapatma",

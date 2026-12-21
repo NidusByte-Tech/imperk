@@ -9,6 +9,13 @@ import (
 
 const warningWindow = 10 * time.Second
 
+// missedGrace is how late a repeating schedule may still run. Past it, for
+// example when the computer slept through the time, the run is skipped so the
+// computer does not turn off right after it wakes.
+const missedGrace = 2 * time.Minute
+
+var errStale = errors.New("the timer has changed")
+
 type Clock interface {
 	Now() time.Time
 }
@@ -34,6 +41,7 @@ type Engine struct {
 	cancel     Cancellation
 	generation uint64
 	state      Snapshot
+	request    Request
 	closed     bool
 }
 
@@ -47,37 +55,116 @@ func NewEngine(clock Clock, scheduler Scheduler, power PowerService) *Engine {
 }
 
 func (e *Engine) Start(ctx context.Context, request Request) (Snapshot, error) {
-	now := e.clock.Now().Round(0)
-	target, err := request.TargetAt(now)
+	return e.arm(ctx, func(now time.Time) (Snapshot, error) {
+		state, err := newState(request, now, now)
+		if err == nil {
+			e.request = request
+		}
+		return state, err
+	})
+}
+
+// Extend moves the running timer's deadline later. The next run of a
+// repeating schedule keeps its usual time.
+func (e *Engine) Extend(ctx context.Context, by time.Duration) (Snapshot, error) {
+	return e.arm(ctx, func(now time.Time) (Snapshot, error) {
+		if !e.state.Active() || by <= 0 {
+			return Snapshot{}, errStale
+		}
+		state := e.state
+		state.Target = state.Target.Add(by)
+		state.Initial += by
+		return state, nil
+	})
+}
+
+// Skip passes over the next run of a repeating schedule.
+func (e *Engine) Skip(ctx context.Context) (Snapshot, error) {
+	return e.arm(ctx, func(now time.Time) (Snapshot, error) {
+		if !e.state.Active() || e.state.Repeat == RepeatNone {
+			return Snapshot{}, errStale
+		}
+		after := now
+		if e.state.Target.After(after) {
+			after = e.state.Target
+		}
+		return newState(e.request, now, after)
+	})
+}
+
+// Finish leaves the completed state when the action did not end the session,
+// for example after waking from sleep. A repeating schedule waits for its next
+// run; any other timer ends.
+func (e *Engine) Finish(ctx context.Context) Snapshot {
+	e.mu.Lock()
+	repeats := e.state.Phase == PhaseComplete && e.state.Repeat != RepeatNone
+	generation := e.generation
+	e.mu.Unlock()
+	if !repeats {
+		return e.Cancel()
+	}
+	e.rearm(ctx, generation, "")
+	return e.Snapshot()
+}
+
+// rearm schedules a repeating request's next run, unless the timer changed
+// since generation was read. message is the error of the run before, if any.
+func (e *Engine) rearm(ctx context.Context, generation uint64, message string) {
+	_, _ = e.arm(ctx, func(now time.Time) (Snapshot, error) {
+		if e.generation != generation {
+			return Snapshot{}, errStale
+		}
+		state, err := newState(e.request, now, now)
+		state.Error = message
+		return state, err
+	})
+}
+
+// newState describes a timer started at now for the request's first deadline
+// later than after.
+func newState(request Request, now, after time.Time) (Snapshot, error) {
+	target, err := request.TargetAt(after)
 	if err != nil {
 		return Snapshot{}, err
 	}
+	return Snapshot{
+		Action:    request.Action,
+		Mode:      request.Mode,
+		Repeat:    request.Repeat,
+		StartedAt: now,
+		Target:    target,
+		Initial:   target.Sub(now),
+	}, nil
+}
 
+// arm replaces the current timer with the one next returns. next runs with
+// the lock held; when it fails, the current timer stays as it is.
+func (e *Engine) arm(ctx context.Context, next func(now time.Time) (Snapshot, error)) (Snapshot, error) {
+	now := e.clock.Now().Round(0)
 	e.mu.Lock()
 	if e.closed {
 		e.mu.Unlock()
 		return Snapshot{}, errors.New("timer engine is closed")
 	}
+	state, err := next(now)
+	if err != nil {
+		e.mu.Unlock()
+		return Snapshot{}, err
+	}
 	e.generation++
 	generation := e.generation
 	previous := e.cancel
 	e.cancel = nil
-	e.state = Snapshot{
-		Action:    request.Action,
-		Mode:      request.Mode,
-		Phase:     phaseFor(target.Sub(now)),
-		StartedAt: now,
-		Target:    target,
-		Initial:   target.Sub(now),
-		Remaining: target.Sub(now),
-	}
+	state.Remaining = state.Target.Sub(now)
+	state.Phase = phaseFor(state.Remaining)
+	e.state = state
 	e.mu.Unlock()
 
 	if previous != nil {
 		previous.Cancel()
 	}
 
-	cancellation, err := e.scheduler.Schedule(target, func() {
+	cancellation, err := e.scheduler.Schedule(state.Target, func() {
 		e.fire(ctx, generation)
 	})
 	if err != nil {
@@ -169,7 +256,13 @@ func (e *Engine) fire(ctx context.Context, generation uint64) {
 		e.mu.Unlock()
 		return
 	}
+	if e.state.Repeat != RepeatNone && e.clock.Now().Sub(e.state.Target) > missedGrace {
+		e.mu.Unlock()
+		e.rearm(ctx, generation, "")
+		return
+	}
 	action := e.state.Action
+	repeats := e.state.Repeat != RepeatNone
 	cancellation := e.cancel
 	e.cancel = nil
 	e.state.Remaining = 0
@@ -181,6 +274,10 @@ func (e *Engine) fire(ctx context.Context, generation uint64) {
 
 	err := e.power.Execute(ctx, action)
 	if err == nil {
+		return
+	}
+	if repeats {
+		e.rearm(ctx, generation, err.Error())
 		return
 	}
 

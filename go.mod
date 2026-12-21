@@ -1,4 +1,4 @@
-module github.com/berksemerci/imperk
+module github.com/NidusByte-Tech/imperk
 
 go 1.27.0
 

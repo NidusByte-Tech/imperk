@@ -5,7 +5,7 @@ package power
 import (
 	"fmt"
 
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 // ForceCloseSupported reports whether force can close apps that block a
@@ -19,11 +19,14 @@ func commandFor(action timer.Action, force bool) (nativeCommand, error) {
 	case timer.ActionRestart:
 		return shutdownCommand("/r", force), nil
 	case timer.ActionSleep:
-		return nativeCommand{name: "rundll32.exe", args: []string{"powrprof.dll,SetSuspendState", "0,1,0"}}, nil
+		return nativeCommand{name: suspendCall}, nil
 	default:
 		return nativeCommand{}, fmt.Errorf("unsupported power action %q", action)
 	}
 }
+
+// suspendCall names the Windows API call that execRunner makes for sleep.
+const suspendCall = "SetSuspendState"
 
 // shutdownCommand uses /f to close running apps without warning them.
 func shutdownCommand(mode string, force bool) nativeCommand {

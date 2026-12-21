@@ -12,10 +12,11 @@ import (
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/imperk/internal/clockfmt"
-	"github.com/berksemerci/imperk/internal/power"
-	"github.com/berksemerci/imperk/internal/update"
-	"github.com/berksemerci/imperk/packaging"
+	"github.com/NidusByte-Tech/imperk/internal/clockfmt"
+	"github.com/NidusByte-Tech/imperk/internal/power"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/update"
+	"github.com/NidusByte-Tech/imperk/packaging"
 )
 
 const settingsWidth = 470
@@ -35,6 +36,7 @@ type Settings struct {
 	WidgetOnStart bool   // switch to the widget when a timer starts
 	CheckUpdates  bool   // check GitHub Releases when the app starts
 	ForceClose    bool   // close apps that block shutdown or restart
+	WarnBefore    bool   // send notifications shortly before the action
 }
 
 const (
@@ -47,6 +49,7 @@ const (
 	// for everyone, when they became the default.
 	preferenceUpdatesOn  = "updatesOnByDefault"
 	preferenceForceClose = "forceClose"
+	preferenceWarnBefore = "warnBefore"
 )
 
 func loadSettings(preferences fyne.Preferences) Settings {
@@ -57,6 +60,7 @@ func loadSettings(preferences fyne.Preferences) Settings {
 		WidgetOnStart: preferences.BoolWithFallback(preferenceWidgetOnStart, false),
 		CheckUpdates:  preferences.BoolWithFallback(preferenceCheckUpdates, true),
 		ForceClose:    preferences.BoolWithFallback(preferenceForceClose, false),
+		WarnBefore:    preferences.BoolWithFallback(preferenceWarnBefore, true),
 	}
 	if !preferences.Bool(preferenceUpdatesOn) {
 		settings.CheckUpdates = true
@@ -82,6 +86,7 @@ func (s Settings) save(preferences fyne.Preferences) {
 	preferences.SetBool(preferenceWidgetOnStart, s.WidgetOnStart)
 	preferences.SetBool(preferenceCheckUpdates, s.CheckUpdates)
 	preferences.SetBool(preferenceForceClose, s.ForceClose)
+	preferences.SetBool(preferenceWarnBefore, s.WarnBefore)
 }
 
 // UpdateChecker finds the newest published release.
@@ -102,6 +107,14 @@ type Services struct {
 	Installer   UpdateInstaller
 	ForceClose  func(bool)
 	System12For func() bool // reads the system clock format
+	// StartsAtLogin and SetStartAtLogin control opening at sign-in.
+	StartsAtLogin   func() bool
+	SetStartAtLogin func(bool) error
+	// ReleaseInstance lets the updated copy start beside this one, and
+	// RetakeInstance undoes it when that copy did not start.
+	ReleaseInstance, RetakeInstance func()
+	// ShowRequested reports that the user opened Imperk again.
+	ShowRequested func() bool
 }
 
 // systemUses12Hour reads the system clock format; tests replace it so they
@@ -111,6 +124,9 @@ var systemUses12Hour = clockfmt.System12Hour
 func defaultServices() Services {
 	return Services{Version: packaging.Version(), Updates: update.NewChecker(), Installer: update.NewInstaller(), System12For: systemUses12Hour}
 }
+
+// Connect adds the services the app's startup provides.
+func (d *Desktop) Connect(add func(*Services)) { add(&d.services) }
 
 // SetForceCloseHandler connects the force-close setting to the power service
 // and applies the saved value.
@@ -271,6 +287,7 @@ func (d *Desktop) settingsBody() fyne.CanvasObject {
 		settingRow(T("Language"), "", languages),
 		settingRow(T("Time format"), T("System uses your computer's setting"), timeFormat),
 		settingRow(T("When a timer starts"), T("Show the countdown here"), countdownView),
+		settingRow(T("Start with the computer"), T("Opens in the system tray, so repeating schedules keep working."), d.startAtLoginToggle()),
 	)
 
 	automatic := newToggle(T("Check for updates automatically"), d.settings.CheckUpdates, func(enabled bool) {
@@ -290,13 +307,31 @@ func (d *Desktop) settingsBody() fyne.CanvasObject {
 		force.Disable()
 		forceNote = T("Not available on this system.")
 	}
-	powerCard := settingsCard(settingRow(T("Force close open apps"), forceNote, force))
+	warn := newToggle(T("Warn before it runs"), d.settings.WarnBefore, func(enabled bool) {
+		d.changeSettings(func(s *Settings) { s.WarnBefore = enabled })
+	})
+	powerCard := settingsCard(
+		settingRow(T("Warn before it runs"), T("Notifies you 5 minutes and 1 minute before."), warn),
+		settingRow(T("Force close open apps"), forceNote, force))
 
 	return container.New(layout.NewCustomPaddedVBoxLayout(8),
 		sectionTitle(T("General")), general,
 		sectionTitle(T("Updates")), updates,
 		sectionTitle(T("Power")), powerCard,
 	)
+}
+
+func (d *Desktop) startAtLoginToggle() fyne.CanvasObject {
+	on := d.services.StartsAtLogin != nil && d.services.StartsAtLogin()
+	control := newToggle(T("Start with the computer"), on, func(enabled bool) {
+		if err := d.services.SetStartAtLogin(enabled); err != nil {
+			d.refreshSettings() // show what is really set
+		}
+	})
+	if d.services.SetStartAtLogin == nil {
+		control.Disable()
+	}
+	return control
 }
 
 func sectionTitle(text string) fyne.CanvasObject {
@@ -377,8 +412,14 @@ func (d *Desktop) releaseLink() *url.URL {
 	return target
 }
 
+// timerActive reports whether a restart would lose a timer. A repeating
+// schedule is saved, so it continues after one.
 func (d *Desktop) timerActive() bool {
-	return d.engine != nil && d.engine.Snapshot().Active()
+	if d.engine == nil {
+		return false
+	}
+	snapshot := d.engine.Snapshot()
+	return snapshot.Active() && snapshot.Repeat == timer.RepeatNone
 }
 
 // checkForUpdates asks GitHub for the newest release. A quiet check runs
@@ -438,7 +479,12 @@ func (d *Desktop) installUpdate() {
 		defer cancel()
 		restart, err := installer.Install(ctx, release.Version)
 		if err == nil {
-			err = restart()
+			if d.services.ReleaseInstance != nil {
+				d.services.ReleaseInstance()
+			}
+			if err = restart(); err != nil && d.services.RetakeInstance != nil {
+				d.services.RetakeInstance()
+			}
 		}
 		fyne.Do(func() {
 			if err != nil {

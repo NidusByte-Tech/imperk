@@ -10,9 +10,9 @@ import (
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/imperk/internal/power"
-	"github.com/berksemerci/imperk/internal/timer"
-	"github.com/berksemerci/imperk/internal/update"
+	"github.com/NidusByte-Tech/imperk/internal/power"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/internal/update"
 )
 
 func newSettingsTestDesktop(t *testing.T) (fyne.App, *Desktop) {
@@ -88,7 +88,7 @@ func TestTurkishViewsFit(t *testing.T) {
 	d.showAbout()
 	assertFits("Turkish About", d.aboutWindow, aboutWidth, aboutHeight)
 	d.showSettings()
-	assertFits("Turkish Settings", d.settingsWindow, settingsWidth, 600)
+	assertFits("Turkish Settings", d.settingsWindow, settingsWidth, 660)
 	if got := translateError("The system could not start the restart (exit status 5). Check that your account is allowed to do this."); got[:6] != "Sistem" {
 		t.Fatalf("power failure was not translated: %q", got)
 	}

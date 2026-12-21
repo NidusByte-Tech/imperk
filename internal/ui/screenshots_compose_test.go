@@ -40,7 +40,7 @@ func composeReadmeImages(raw, out string) error {
 		os.Remove(path)
 	}
 	stills := []string{
-		"light-main", "light-clock", "light-running", "light-warning", "light-cancelled", "light-done",
+		"light-main", "light-clock", "light-repeat", "light-running", "light-warning", "light-cancelled", "light-done",
 		"light-settings", "light-about", "light-main-tr", "dark-main", "dark-running", "dark-settings",
 		"dark-clock-12h", "light-widget", "dark-widget", "dark-widget-warning", "dark-widget-critical",
 		"dark-widget-cancelled", "dark-widget-done",

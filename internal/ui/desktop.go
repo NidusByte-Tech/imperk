@@ -15,14 +15,14 @@ import (
 	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 
-	"github.com/berksemerci/imperk/assets"
-	"github.com/berksemerci/imperk/internal/timer"
+	"github.com/NidusByte-Tech/imperk/assets"
+	"github.com/NidusByte-Tech/imperk/internal/timer"
 )
 
 const (
 	fullWidth     = 624
-	fullHeight    = 256
-	compactWidth  = 350
+	fullHeight    = 284
+	compactWidth  = 380
 	compactHeight = 52
 
 	ringSize = 168
@@ -55,6 +55,7 @@ type Desktop struct {
 	seconds     *numberStepper
 	clockHour   int
 	clockMinute int
+	repeat      timer.Repeat
 	duration    [3]int // hours, minutes, seconds kept across rebuilds
 	clockIn     *clockInput
 	durationBox *fyne.Container
@@ -86,6 +87,8 @@ type Desktop struct {
 	targetKey    *canvas.Text
 	targetLabel  *canvas.Text
 	cancel       *pillButton
+	snoozeButton *pillButton
+	skip         *scheduleControl
 
 	spread    *spreadEffect
 	cancelled bool // the red "cancelled" screen is showing
@@ -98,8 +101,10 @@ type Desktop struct {
 	doneStops   []func()
 	doneSince   time.Time
 
-	last       timer.Snapshot
-	widgetView *compactWidget
+	last         timer.Snapshot
+	warned       timer.Snapshot // the state warn last looked at
+	failedBefore time.Time      // start of the run whose predecessor's failure was reported
+	widgetView   *compactWidget
 }
 
 func New(app fyne.App, engine *timer.Engine) *Desktop {
@@ -121,7 +126,9 @@ func New(app fyne.App, engine *timer.Engine) *Desktop {
 	return d
 }
 
-func (d *Desktop) Run() {
+// Run shows the app until the user quits. In the background it starts in the
+// system tray, as it does when opened at sign-in.
+func (d *Desktop) Run(background bool) {
 	ctx, cancel := context.WithCancel(context.Background())
 	d.cancelUpdates = cancel
 	go d.updateLoop(ctx)
@@ -133,7 +140,13 @@ func (d *Desktop) Run() {
 	if d.settings.CheckUpdates {
 		d.checkForUpdates(true)
 	}
+	soon := d.resumeSchedule()
 	showRoundedWindow(d.window)
+	if background && !soon {
+		// Hidden right away, but created: Fyne crashes on Windows when it
+		// applies the theme to a window that was never shown.
+		d.window.Hide()
+	}
 	d.app.Run()
 }
 
@@ -178,9 +191,11 @@ func (d *Desktop) buildIdleView() fyne.CanvasObject {
 	d.hours = newNumberStepper("Hours", d.duration[0], 23, d.refreshEstimate)
 	d.minutes = newNumberStepper("Minutes", d.duration[1], 59, d.refreshEstimate)
 	d.seconds = newNumberStepper("Seconds", d.duration[2], 59, d.refreshEstimate)
-	d.durationBox = container.NewGridWithColumns(3, d.hours.content, d.minutes.content, d.seconds.content)
+	d.durationBox = container.New(layout.NewCustomPaddedVBoxLayout(8),
+		container.NewGridWithColumns(3, d.hours.content, d.minutes.content, d.seconds.content), d.presetRow())
 	d.clockIn = d.newClockInput()
-	d.clockBox = container.NewBorder(nil, nil, inset(d.clockIn.content, 6, 4), nil)
+	d.clockBox = container.New(layout.NewCustomPaddedVBoxLayout(8),
+		container.NewBorder(nil, nil, inset(d.clockIn.content, 6, 4), nil), d.repeatSelector())
 
 	d.errorLabel = widget.NewLabel("")
 	d.errorLabel.Wrapping = fyne.TextWrapWord
@@ -233,13 +248,16 @@ func (d *Desktop) buildRunningView() fyne.CanvasObject {
 	d.targetKey = textLine(T("Scheduled for"), sizeCaption, current.muted, false)
 	d.targetLabel = textLine("", 14, current.ink, true)
 	d.cancel = newGhostButton(T("Cancel timer"), "circlex", d.cancelTimer)
+	d.snoozeButton = newGhostButton(T("+10 min"), "timer", d.snooze)
+	d.skip = newToolbarControl(T("Skip this run"), "skip", d.skipRun)
+	d.skip.Hide()
 	d.summaryBox = container.New(layout.NewCustomPaddedVBoxLayout(3),
-		pill,
+		container.NewBorder(nil, nil, container.NewCenter(pill), d.skip),
 		inset(d.runningTitle, 3, 0),
 		d.statusLabel,
 		inset(container.New(layout.NewCustomPaddedHBoxLayout(10), container.NewCenter(d.targetKey), d.targetLabel), 6, 0),
 	)
-	card := glassPanel(container.NewBorder(d.summaryBox, d.cancel, nil, nil), radiusPanel, 12, 14)
+	card := glassPanel(container.NewBorder(d.summaryBox, container.NewBorder(nil, nil, d.snoozeButton, nil, d.cancel), nil, nil), radiusPanel, 12, 14)
 	d.summaryCard = card.Objects[0].(*canvas.Rectangle)
 	return container.NewBorder(nil, nil, container.New(layout.NewCustomPaddedLayout(0, 0, 0, 12), ringArea), nil, card)
 }
@@ -263,14 +281,7 @@ func (d *Desktop) configureTray() {
 	}
 	desktopApp.SetSystemTrayIcon(trayIcon())
 	desktopApp.SetSystemTrayMenu(fyne.NewMenu("Imperk",
-		fyne.NewMenuItem(T("Show Imperk"), func() {
-			window := d.window
-			if d.compact {
-				window = d.compactWindow
-			}
-			showRoundedWindow(window)
-			window.RequestFocus()
-		}),
+		fyne.NewMenuItem(T("Show Imperk"), d.show),
 		fyne.NewMenuItem(T("Quit"), d.quit),
 	))
 	window := d.window
@@ -280,14 +291,26 @@ func (d *Desktop) configureTray() {
 	desktopApp.SetSystemTrayWindow(window)
 }
 
+// show brings the full view or the widget, whichever is in use, to the front.
+func (d *Desktop) show() {
+	window := d.window
+	if d.compact {
+		window = d.compactWindow
+	}
+	showRoundedWindow(window)
+	window.RequestFocus()
+}
+
 func (d *Desktop) start() {
 	d.showError("")
 	d.commitFields()
-	snapshot, err := d.engine.Start(context.Background(), d.scheduleRequest())
+	request := d.scheduleRequest()
+	snapshot, err := d.engine.Start(context.Background(), request)
 	if err != nil {
 		d.showError(translateError(err.Error()))
 		return
 	}
+	saveSchedule(d.app.Preferences(), request)
 	d.refresh(snapshot)
 	if d.settings.WidgetOnStart && !d.compact {
 		d.toggleCompact()
@@ -306,7 +329,7 @@ func (d *Desktop) commitFields() {
 func (d *Desktop) scheduleRequest() timer.Request {
 	request := timer.Request{Action: d.action, Mode: d.mode}
 	if d.mode == timer.ModeClock {
-		request.Hour, request.Minute = d.clockHour, d.clockMinute
+		request.Hour, request.Minute, request.Repeat = d.clockHour, d.clockMinute, d.repeat
 	} else {
 		request.Duration = time.Duration(d.hours.value)*time.Hour + time.Duration(d.minutes.value)*time.Minute +
 			time.Duration(d.seconds.value)*time.Second
@@ -335,6 +358,9 @@ func (d *Desktop) updateLoop(ctx context.Context) {
 			d.engine.Reconcile(ctx)
 			fyne.Do(func() {
 				if ctx.Err() == nil {
+					if d.services.ShowRequested != nil && d.services.ShowRequested() {
+						d.show()
+					}
 					d.refresh(d.engine.Snapshot())
 				}
 			})
@@ -357,7 +383,10 @@ func warningTone(snapshot timer.Snapshot) (color.NRGBA, bool) {
 }
 
 func (d *Desktop) refresh(snapshot timer.Snapshot) {
-	if snapshot.Error != "" {
+	d.warn(snapshot)
+	if snapshot.Error != "" && snapshot.Active() {
+		d.reportFailure(snapshot)
+	} else if snapshot.Error != "" {
 		d.showError(translateError(snapshot.Error))
 	}
 	result := formatDuration(snapshot.Remaining)
@@ -380,7 +409,7 @@ func (d *Desktop) refresh(snapshot timer.Snapshot) {
 		d.showDone(snapshot.Action)
 		if !d.doneSince.IsZero() && time.Since(d.doneSince) > completeTimeout && d.engine != nil {
 			d.hideDone()
-			d.refresh(d.engine.Cancel())
+			d.refresh(d.engine.Finish(context.Background()))
 		}
 	} else {
 		d.hideDone()
@@ -410,6 +439,9 @@ func (d *Desktop) updateRunning(snapshot timer.Snapshot, result string, fraction
 	action := actionName(snapshot.Action)
 	title := T(action + " scheduled")
 	description := T("The action will start when the timer reaches zero.")
+	if note := repeatNote(snapshot.Repeat); note != "" {
+		description = note
+	}
 	if snapshot.Phase == timer.PhaseWarning {
 		title = T(action + " starts soon")
 		description = T("Less than 10 seconds left. You can still cancel.")
@@ -417,6 +449,10 @@ func (d *Desktop) updateRunning(snapshot timer.Snapshot, result string, fraction
 	changed := setText(d.runningTitle, title)
 	changed = setText(d.statusLabel, description) || changed
 	changed = setText(d.pillText, T(action+" (noun)")) || changed
+	if repeats := snapshot.Repeat != timer.RepeatNone; d.skip.Visible() != repeats {
+		d.skip.Hidden = !repeats
+		changed = true
+	}
 	if changed {
 		d.summaryBox.Refresh()
 	}
@@ -467,7 +503,7 @@ func progressFraction(snapshot timer.Snapshot) float32 {
 func (d *Desktop) cancelTimer() {
 	d.showError("")
 	action := d.last.Action
-	snapshot := d.engine.Cancel()
+	snapshot := d.stopTimer()
 	if d.cancelled || action == "" {
 		d.refresh(snapshot)
 		return
@@ -500,6 +536,8 @@ func (d *Desktop) setCancelledLook(on bool, action timer.Action) {
 	if on {
 		setText(d.runningTitle, T(name+" canceled"))
 		setText(d.statusLabel, T(name+" canceled detail"))
+		d.skip.Hide()
+		d.snoozeButton.Hide()
 		d.summaryBox.Refresh()
 		d.cancel.SetText(T("Returning to the main screen…"))
 		d.cancel.inverted = true
@@ -516,6 +554,7 @@ func (d *Desktop) setCancelledLook(on bool, action timer.Action) {
 		d.pillIcon.Resource = assets.Icon(optionFor(action).icon, white)
 		d.progress.FillColor, d.ringTrack.FillColor = white, withAlpha(white, 51)
 	} else {
+		d.snoozeButton.Show()
 		d.cancel.SetText(T("Cancel timer"))
 		d.cancel.inverted = false
 		d.cancel.Enable()

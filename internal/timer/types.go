@@ -45,11 +45,16 @@ type Request struct {
 	Duration time.Duration
 	Hour     int
 	Minute   int
+	// Repeat runs a clock-time request again on later days.
+	Repeat Repeat
 }
 
 // TargetAt returns the local deadline for a request started at now.
 func (r Request) TargetAt(now time.Time) (time.Time, error) {
 	if err := r.Action.Validate(); err != nil {
+		return time.Time{}, err
+	}
+	if err := r.Repeat.Validate(); err != nil {
 		return time.Time{}, err
 	}
 	switch r.Mode {
@@ -62,11 +67,12 @@ func (r Request) TargetAt(now time.Time) (time.Time, error) {
 		if r.Hour < 0 || r.Hour > 23 || r.Minute < 0 || r.Minute > 59 {
 			return time.Time{}, errors.New("clock time is out of range")
 		}
-		target := time.Date(now.Year(), now.Month(), now.Day(), r.Hour, r.Minute, 0, 0, now.Location())
-		if !target.After(now) {
-			target = target.AddDate(0, 0, 1)
+		for day := 0; ; day++ {
+			target := time.Date(now.Year(), now.Month(), now.Day()+day, r.Hour, r.Minute, 0, 0, now.Location())
+			if target.After(now) && r.Repeat.includes(target.Weekday()) {
+				return target, nil
+			}
 		}
-		return target, nil
 	default:
 		return time.Time{}, fmt.Errorf("unsupported timer mode %q", r.Mode)
 	}
@@ -75,6 +81,7 @@ func (r Request) TargetAt(now time.Time) (time.Time, error) {
 type Snapshot struct {
 	Action    Action
 	Mode      Mode
+	Repeat    Repeat
 	Phase     Phase
 	StartedAt time.Time
 	Target    time.Time
