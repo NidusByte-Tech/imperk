@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 PackageIdentifier: NidusByte.Imperk
-PackageVersion: 2.0.1
+PackageVersion: 2.1.0
 PackageLocale: en-US
 Publisher: NidusByte
 PublisherUrl: https://github.com/NidusByte-Tech
@@ -15,6 +15,6 @@ Tags:
 - shutdown
 - sleep
 - timer
-ReleaseNotesUrl: https://github.com/NidusByte-Tech/imperk/releases/tag/v2.0.1
+ReleaseNotesUrl: https://github.com/NidusByte-Tech/imperk/releases/tag/v2.1.0
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0

@@ -1,9 +1,9 @@
 cask "imperk" do
   arch arm: "apple-silicon", intel: "intel"
 
-  version "2.0.1"
-  sha256 arm:   "d4e23f6da22da07fe7ba6d1576ac0f706d47dced170aeef5b0ef063fb5a8c136",
-         intel: "fa76122c7bf733bc8fdf07e046ef7d6e2b9b13dfbccd7257cdde2b177afce56f"
+  version "2.1.0"
+  sha256 arm:   "6aedcafa321a3e0bca02c2ae8d39099aaf41a12c5c6cb9fdeb60b9044ef2b61b",
+         intel: "fe7e5e974a071937d9e3569c9cd1cd7be25d91a5248c13ee68aab04ec0164694"
 
   url "https://github.com/NidusByte-Tech/imperk/releases/download/v#{version}/Imperk-v#{version}-macos-#{arch}.tar.gz"
   name "Imperk"
