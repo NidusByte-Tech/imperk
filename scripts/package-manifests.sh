@@ -54,12 +54,12 @@ EOF
 
 id=NidusByte.Imperk
 manifest() { # type, then the body on stdin
-  { echo "# yaml-language-server: \$schema=https://aka.ms/winget-manifest.$1.1.6.0.schema.json"
+  { echo "# yaml-language-server: \$schema=https://aka.ms/winget-manifest.$1.1.28.0.schema.json"
     echo "PackageIdentifier: $id"
     echo "PackageVersion: $version"
     cat
     echo "ManifestType: $1"
-    echo "ManifestVersion: 1.6.0"; }
+    echo "ManifestVersion: 1.28.0"; }
 }
 manifest version > "packaging/winget/$id.yaml" <<EOF
 DefaultLocale: en-US
