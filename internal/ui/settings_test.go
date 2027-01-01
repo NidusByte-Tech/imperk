@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -24,7 +25,29 @@ func newSettingsTestDesktop(t *testing.T) (fyne.App, *Desktop) {
 		applyPalette(themeDark)
 	})
 	app.Settings().SetTheme(Theme())
+	fyne.SetCurrentApp(serialApp{App: app, driver: &serialDriver{Driver: app.Driver()}})
 	return app, New(app, nil)
+}
+
+// serialApp runs fyne.Do callbacks one at a time, as the real main thread does.
+// The test driver runs each on its own goroutine, so a test could see a state
+// change before the redraw that belongs to it.
+type serialApp struct {
+	fyne.App
+	driver fyne.Driver
+}
+
+func (a serialApp) Driver() fyne.Driver { return a.driver }
+
+type serialDriver struct {
+	fyne.Driver
+	mu sync.Mutex
+}
+
+func (d *serialDriver) DoFromGoroutine(fn func(), _ bool) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	fn()
 }
 
 func findControl(root fyne.CanvasObject, name string) *scheduleControl {
