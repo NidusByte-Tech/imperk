@@ -23,7 +23,7 @@ body:
     attributes:
       label: Imperk version
       description: Shown in Settings → Updates.
-      placeholder: 2.1.0
+      placeholder: 2.2.0
     validations:
       required: true
   - type: dropdown

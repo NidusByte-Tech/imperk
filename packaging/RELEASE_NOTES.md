@@ -1,24 +1,12 @@
-## Imperk v2.1.0
+## Imperk v2.2.0
 
-Repeating schedules, snooze, and warnings before the action. Imperk is now free software under the GPL.
+The widget stays out of the Windows taskbar.
 
-### New
+### Changed
 
-- **Repeating schedules.** At a clock time, choose *Every day* or *Weekdays*. Imperk saves the schedule and continues it the next time it opens. *Skip this run* passes over one day, and cancelling the timer ends the schedule. If the computer sleeps through the time, that run is skipped, so it does not turn off right after waking.
-- **Start with the computer.** A new option in Settings opens Imperk in the system tray when you sign in.
-- **Warnings.** A notification 5 minutes and 1 minute before the action. You can turn them off in Settings.
-- **Snooze.** *+10 min* moves the action ten minutes later, in the full view and in the widget.
-- **Preset delays.** 15 min, 30 min, 1 h, and 2 h, one click each.
-- **One copy at a time.** Opening Imperk again shows the copy that is already running.
+- **Widget on Windows.** In the widget view, Imperk no longer takes a place in the taskbar or in Alt+Tab; the tray icon stands for it. The widget itself stays on screen, always on top. The full view brings the taskbar button back.
 
-### Fixed
-
-- **Sleep on Windows** no longer hibernates the computer when hibernation is turned on.
-- **Update checks** use the project's new address, `NidusByte-Tech/imperk`, and no longer depend on GitHub's limited API.
-
-### License
-
-Imperk is now licensed under the [GNU General Public License, version 3](https://github.com/NidusByte-Tech/imperk/blob/main/LICENSE).
+macOS and Linux work as before.
 
 ### Downloads
 

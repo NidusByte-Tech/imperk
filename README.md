@@ -13,7 +13,7 @@ Schedule a shutdown, restart, or sleep, then forget about it. A small, native de
 
 [![Go desktop builds](https://github.com/NidusByte-Tech/imperk/actions/workflows/go-desktop.yml/badge.svg)](https://github.com/NidusByte-Tech/imperk/actions/workflows/go-desktop.yml)
 [![Latest release](https://img.shields.io/github/v/release/NidusByte-Tech/imperk?label=release&color=0d0d0d)](https://github.com/NidusByte-Tech/imperk/releases/latest)
-![Version](https://img.shields.io/badge/version-2.1.0-262626)
+![Version](https://img.shields.io/badge/version-2.2.0-262626)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-262626)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)
 ![Fyne](https://img.shields.io/badge/UI-Fyne%20v2.8-262626)
@@ -173,10 +173,10 @@ Get the latest version from [**GitHub Releases**](https://github.com/NidusByte-T
 
 | Platform | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `Imperk-v2.1.0-windows-x64.zip` | Open `Imperk.exe` |
-| Linux x64 | `Imperk-v2.1.0-linux-x64.tar.gz` | Run `./install.sh` to add Imperk to your applications menu, or run `./imperk` |
-| macOS Apple Silicon (M1 and later) | `Imperk-v2.1.0-macos-apple-silicon.tar.gz` | Open `Imperk.app` |
-| macOS Intel | `Imperk-v2.1.0-macos-intel.tar.gz` | Open `Imperk.app` |
+| Windows x64 | `Imperk-v2.2.0-windows-x64.zip` | Open `Imperk.exe` |
+| Linux x64 | `Imperk-v2.2.0-linux-x64.tar.gz` | Run `./install.sh` to add Imperk to your applications menu, or run `./imperk` |
+| macOS Apple Silicon (M1 and later) | `Imperk-v2.2.0-macos-apple-silicon.tar.gz` | Open `Imperk.app` |
+| macOS Intel | `Imperk-v2.2.0-macos-intel.tar.gz` | Open `Imperk.app` |
 
 **Homebrew (macOS).** This repository is also a Homebrew tap:
 
@@ -362,6 +362,7 @@ Font license notices are in [`assets/fonts`](assets/fonts).
 
 | Version | Highlights |
 | --- | --- |
+| **2.2.0** | On Windows the widget no longer takes a place in the taskbar; the tray icon stands for it, and the full view brings the taskbar button back. |
 | **2.1.0** | Repeating schedules, start with the computer, warnings before the action, snooze, preset delays, and a single running copy. Sleep on Windows no longer hibernates. Licensed under GPL-3.0, and the repository is now `NidusByte-Tech/imperk`. |
 | **2.0.1** | A copy updated from PC Closer renames itself to Imperk on first launch, so Windows shows the Imperk name and icon instead of `PC Closer.exe` with the old icon. On macOS the bundle becomes `Imperk.app`; on Linux the program becomes `imperk` and the menu entry moves with it. |
 | **2.0.0** | PC Closer is now **Imperk**, a NidusByte brand. New monochrome design from the brand guidelines: Obsidian, Onyx, Silver, and white with no gradients or shadows, the Imperk emblem and wordmark, Space Grotesk and Manrope, fixed-width countdown digits, and a tray icon that follows the taskbar theme. The repository was renamed to `imperk`. Settings carry over from PC Closer, and PC Closer 1.2.0 can update itself to Imperk. |
