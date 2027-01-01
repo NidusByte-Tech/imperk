@@ -78,7 +78,7 @@ Imperk turns your computer off, restarts it, or puts it to sleep when you choose
 
 **Widget and tray**
 
-- A 380 × 52 always-on-top widget with the countdown, a progress bar, and snooze, cancel, expand, minimize, and close buttons. It opens at the top centre of the screen and can be dragged anywhere; the full view returns to the centre.
+- A 380 × 52 always-on-top widget with the countdown, a progress bar, and snooze, cancel, expand, minimize, and close buttons. It opens at the top centre of the screen and can be dragged anywhere; the full view returns to the centre. On Windows the widget has no taskbar button, only the tray icon; the full view brings the button back.
 - In the final seconds a wash sweeps across the widget each second, stronger for the last three.
 - Optionally switch to the widget as soon as a timer starts.
 - Minimize to the system tray and the timer keeps running.

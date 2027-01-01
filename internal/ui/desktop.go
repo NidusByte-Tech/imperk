@@ -705,6 +705,7 @@ func (d *Desktop) toggleCompact() {
 	// back to its default place in the centre; both can then be dragged.
 	// Showing restores the last position, so placing comes after it.
 	if d.compact {
+		hideFromTaskbar(shown)
 		placeWindowTopCenter(shown)
 	} else {
 		shown.CenterOnScreen()
